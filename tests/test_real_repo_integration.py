@@ -399,23 +399,57 @@ def test_disabled_and_downgraded_ban_ref(
     assert downgraded == {"灵气": "warning_only", "筑基": "warning_only"}
 
 
-def test_modern_prose_has_no_genre_hits(
-    registry: LexiconRegistry, script_maps
-) -> None:
-    """Ordinary modern prose must not trip any genre lexicon.
-
-    Regression guard for weak-signal candidates (法则/机缘/擂台/解药/外交…)
-    that read as genre terms in isolation but are ordinary modern Chinese in
-    context; such words belong outside the packs or need exemptions.
-    """
-
-    text = (
+MODERN_PROSE_SAMPLES = [
+    # Crammed stress sample: modern senses of terms that earlier drafts banned.
+    (
         "公司按丛林法则运作，这次升职纯属机缘巧合。他受了外伤，医生说还得接骨，"
         "好在找到了特效药这个解药。周末看擂台赛，回家路上经过黑店，还被长老会叫去谈话。"
         "他自称闭关进修，实则靠人生历练顿悟，担心流量反噬。桌上摆着匕首和铠甲模型，"
         "墙上挂着神殿挂画，几人酒后聊起魔兽世界和巨龙传说，抱怨霉运带来的怨气，"
         "打游戏时聊僵尸粉，说咒语，去酒馆，谈黑道白道，讲衣钵相传，念出师不利。"
-    )
+    ),
+    # Natural samples: ordinary prose, no genre intent.
+    "周末去动物园，饲养员介绍，山魈是猴科里体型最大的种类之一，引来不少游客拍照。",
+    (
+        "他总觉得自己在亲戚堆里矮人一头，回村后把邻居当成魑魅魍魉，处处提防。"
+        "矿区煤层自燃引发了地火，消防队连续奋战三天才控制住。"
+    ),
+    (
+        "这套拳法讲究发力的整体性，教练要求学员先练好基本功。"
+        "这部日式怨灵题材的恐怖片口碑不错，吓得观众不敢关灯。"
+    ),
+    (
+        "游戏攻略建议先囤金疮药，再去挑战关卡。"
+        "网络段子说，再乱停车就把你送进六扇门。"
+        "社区活动报道提到舞狮、狮子吼和双修课程。"
+    ),
+    (
+        "寒假去三亚亚龙湾度假，海景很好。新年祝词写着飞龙在天，事业腾飞。"
+        "白泽科技发布了新款扫地机器人，龙威集团也参展了。"
+    ),
+    (
+        "他读了《道德经》，对道家内丹术产生兴趣，周末去道观看山门和灵泉，"
+        "还拍了几件法器。"
+    ),
+    (
+        "这款游戏里，玩家可以扮演龙骑士，带着半精灵和暗精灵队友，"
+        "一路打魔物和骷髅兵。"
+    ),
+]
+
+
+@pytest.mark.parametrize("text", MODERN_PROSE_SAMPLES)
+def test_modern_prose_has_no_genre_hits(
+    registry: LexiconRegistry, script_maps, text: str
+) -> None:
+    """Ordinary modern prose must not trip any genre lexicon.
+
+    Regression guard for weak-signal candidates that read as genre terms in
+    isolation but are ordinary modern Chinese in context: animal names
+    (山魈), idioms (矮人一头/魑魅魍魉/飞龙在天), geology (地火), brands
+    (白泽/龙威), and place names (亚龙湾).
+    """
+
     _, scanner = _compile(registry, script_maps, "都市")
     report = scanner.scan_text(text)
     assert report.hits == []

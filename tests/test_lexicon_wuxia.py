@@ -72,7 +72,7 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 def test_entry_quality(pack) -> None:
     entries = pack.entries
     # Only a quality floor is asserted; the curated pack keeps growing.
-    assert len(entries) >= 150
+    assert len(entries) >= 140
 
     normalized: list[str] = []
     for entry in entries:

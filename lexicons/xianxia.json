@@ -256,7 +256,7 @@
       "term": "双修",
       "match_mode": "literal",
       "category": "灵气境界",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "阴阳互济的修炼法门，可改为“合修”“同修之法”",
       "exemptions": [],
       "enabled": true
@@ -584,15 +584,6 @@
       "category": "法宝丹药",
       "min_occurrences": 1,
       "note": "炼丹之火，可改为“丹炉之火”“炉火”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "地火",
-      "match_mode": "literal",
-      "category": "法宝丹药",
-      "min_occurrences": 1,
-      "note": "地底火脉之火，可改为“地底火脉”“地心之火”",
       "exemptions": [],
       "enabled": true
     },

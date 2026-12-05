@@ -480,15 +480,6 @@
       "enabled": true
     },
     {
-      "term": "拳法",
-      "match_mode": "literal",
-      "category": "招式轻功",
-      "min_occurrences": 1,
-      "note": "用拳技法，可改为“拳术”“拳路”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "身法",
       "match_mode": "literal",
       "category": "招式轻功",
@@ -510,7 +501,7 @@
       "term": "狮子吼",
       "match_mode": "literal",
       "category": "招式轻功",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "以音伤人的武功，可改为“音波武功”“佛门音功”",
       "exemptions": [],
       "enabled": true
@@ -690,7 +681,7 @@
       "term": "堂口",
       "match_mode": "literal",
       "category": "江湖门派",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "帮派下属机构，可改为“分堂”“下属据点”",
       "exemptions": [],
       "enabled": true
@@ -735,7 +726,7 @@
       "term": "关门弟子",
       "match_mode": "literal",
       "category": "江湖门派",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "收山前所收的末徒，可改为“末徒”“收山弟子”",
       "exemptions": [],
       "enabled": true
@@ -746,15 +737,6 @@
       "category": "江湖门派",
       "min_occurrences": 1,
       "note": "背离本门，可改为“叛离本门”“弃门而去”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "六扇门",
-      "match_mode": "literal",
-      "category": "江湖门派",
-      "min_occurrences": 1,
-      "note": "捕快衙门的俗称，可改为“捕房”“官差衙门”",
       "exemptions": [],
       "enabled": true
     },
@@ -933,7 +915,7 @@
       "term": "长剑",
       "match_mode": "literal",
       "category": "兵器暗器",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "长柄直刃兵器，可改为“长刀”“直刃剑”",
       "exemptions": [],
       "enabled": true
@@ -942,7 +924,7 @@
       "term": "短剑",
       "match_mode": "literal",
       "category": "兵器暗器",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "短刃剑，可改为“短刃”“短兵器”",
       "exemptions": [],
       "enabled": true
@@ -1358,7 +1340,7 @@
       "term": "金疮药",
       "match_mode": "literal",
       "category": "江湖规矩",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "治刀伤的药，可改为“刀伤药”“伤药”",
       "exemptions": [],
       "enabled": true

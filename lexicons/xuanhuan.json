@@ -689,15 +689,6 @@
       "enabled": true
     },
     {
-      "term": "矮人",
-      "match_mode": "literal",
-      "category": "异界种族",
-      "min_occurrences": 1,
-      "note": "奇幻矮人族，可改为“矮身族”“短身族”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "鱼人",
       "match_mode": "literal",
       "category": "异界种族",
@@ -721,7 +712,9 @@
       "category": "异界种族",
       "min_occurrences": 2,
       "note": "有翼的龙形兽，可改为“翼龙”“飞翼兽”",
-      "exemptions": [],
+      "exemptions": [
+        "飞龙在天"
+      ],
       "enabled": true
     },
     {
@@ -791,9 +784,11 @@
       "term": "亚龙",
       "match_mode": "literal",
       "category": "异界种族",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "次等龙类，可改为“类龙”“龙属兽”",
-      "exemptions": [],
+      "exemptions": [
+        "亚龙湾"
+      ],
       "enabled": true
     },
     {
@@ -818,7 +813,7 @@
       "term": "九尾狐",
       "match_mode": "literal",
       "category": "异界种族",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "九尾妖狐，可改为“多尾妖狐”“妖狐”",
       "exemptions": [],
       "enabled": true
@@ -827,7 +822,7 @@
       "term": "白泽",
       "match_mode": "literal",
       "category": "异界种族",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "通晓万物之神兽，可改为“通灵神兽”“知物神兽”",
       "exemptions": [],
       "enabled": true
@@ -851,30 +846,25 @@
       "enabled": true
     },
     {
-      "term": "山魈",
-      "match_mode": "literal",
-      "category": "异界种族",
-      "min_occurrences": 1,
-      "note": "山中精怪，可改为“山魅”“山怪”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "魑魅",
       "match_mode": "literal",
       "category": "异界种族",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "山林精怪，可改为“精魅”“山魅”",
-      "exemptions": [],
+      "exemptions": [
+        "魑魅魍魉"
+      ],
       "enabled": true
     },
     {
       "term": "魍魉",
       "match_mode": "literal",
       "category": "异界种族",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "水泽精怪，可改为“水魅”“幽魅”",
-      "exemptions": [],
+      "exemptions": [
+        "魑魅魍魉"
+      ],
       "enabled": true
     },
     {
@@ -935,7 +925,7 @@
       "term": "怨灵",
       "match_mode": "literal",
       "category": "异界种族",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "含怨的灵体，可改为“怨魂”“积怨之灵”",
       "exemptions": [],
       "enabled": true
@@ -962,7 +952,7 @@
       "term": "龙威",
       "match_mode": "literal",
       "category": "异界种族",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "龙族的威压气势，可改为“威压气势”“慑人威势”",
       "exemptions": [],
       "enabled": true
