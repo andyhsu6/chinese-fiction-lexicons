@@ -266,25 +266,7 @@
       "match_mode": "literal",
       "category": "灵气境界",
       "min_occurrences": 1,
-      "note": "修行根基，可改为“修行根基”“道行根本”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "法则",
-      "match_mode": "literal",
-      "category": "灵气境界",
-      "min_occurrences": 1,
-      "note": "天地运行规则，可改为“天地规则”“运行之理”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "机缘",
-      "match_mode": "literal",
-      "category": "灵气境界",
-      "min_occurrences": 1,
-      "note": "修行中的际遇，可改为“际遇”“仙遇”",
+      "note": "修行的根基，可改为“道行根本”“修行底子”",
       "exemptions": [],
       "enabled": true
     },
@@ -298,29 +280,11 @@
       "enabled": true
     },
     {
-      "term": "历练",
-      "match_mode": "literal",
-      "category": "灵气境界",
-      "min_occurrences": 1,
-      "note": "游历磨炼，可改为“游历磨炼”“下山行走”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "道果",
       "match_mode": "literal",
       "category": "灵气境界",
       "min_occurrences": 1,
       "note": "修行的果位，可改为“修行果位”“道行果报”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "闭关",
-      "match_mode": "literal",
-      "category": "灵气境界",
-      "min_occurrences": 1,
-      "note": "闭门静修，可改为“静修”“入关”",
       "exemptions": [],
       "enabled": true
     },
@@ -600,7 +564,7 @@
       "term": "灵泉",
       "match_mode": "literal",
       "category": "法宝丹药",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "含灵气的泉眼，可改为“灵性泉眼”“仙泉”",
       "exemptions": [],
       "enabled": true
@@ -628,7 +592,7 @@
       "match_mode": "literal",
       "category": "法宝丹药",
       "min_occurrences": 1,
-      "note": "地脉之火，可改为“地脉之火”“地底火脉”",
+      "note": "地底火脉之火，可改为“地底火脉”“地心之火”",
       "exemptions": [],
       "enabled": true
     },
@@ -655,7 +619,7 @@
       "match_mode": "literal",
       "category": "法宝丹药",
       "min_occurrences": 1,
-      "note": "画符之笔，可改为“画符之笔”“符墨之笔”",
+      "note": "绘制符箓的笔，可改为“墨笔”“画笔”",
       "exemptions": [],
       "enabled": true
     },
@@ -672,7 +636,7 @@
       "term": "法器",
       "match_mode": "literal",
       "category": "法宝丹药",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "施法器具，可改为“法具”“运使之器”",
       "exemptions": [],
       "enabled": true
@@ -681,7 +645,7 @@
       "term": "灵宝",
       "match_mode": "literal",
       "category": "法宝丹药",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "有灵性的宝物，可改为“灵性宝物”“仙家宝物”",
       "exemptions": [],
       "enabled": true
@@ -691,7 +655,7 @@
       "match_mode": "literal",
       "category": "法宝丹药",
       "min_occurrences": 1,
-      "note": "神仙居所，可改为“神仙居所”“灵秀之地”",
+      "note": "神仙居所与灵秀之地，可改为“仙家福地”“灵秀之地”",
       "exemptions": [],
       "enabled": true
     },
@@ -699,7 +663,7 @@
       "term": "内丹",
       "match_mode": "literal",
       "category": "法宝丹药",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "修炼凝聚的丹元，可改为“丹元”“内炼之丹”",
       "exemptions": [],
       "enabled": true
@@ -933,7 +897,7 @@
       "term": "山门",
       "match_mode": "literal",
       "category": "宗门秘境",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "宗门正门，可改为“正门”“门户”",
       "exemptions": [],
       "enabled": true
@@ -960,7 +924,7 @@
       "term": "贡献点",
       "match_mode": "literal",
       "category": "宗门秘境",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "宗门贡献计量，可改为“功勋点”“贡献值”",
       "exemptions": [],
       "enabled": true
@@ -1206,7 +1170,7 @@
       "term": "禁制",
       "match_mode": "literal",
       "category": "术法神通",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "设下的术法限制，可改为“封印限制”“禁锁之术”",
       "exemptions": [],
       "enabled": true
@@ -1224,7 +1188,7 @@
       "term": "结界",
       "match_mode": "literal",
       "category": "术法神通",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "隔绝内外的屏障，可改为“隔绝屏障”“法障”",
       "exemptions": [],
       "enabled": true
@@ -1260,26 +1224,8 @@
       "term": "参悟",
       "match_mode": "literal",
       "category": "术法神通",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "领悟玄机，可改为“领悟”“体悟”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "顿悟",
-      "match_mode": "literal",
-      "category": "术法神通",
-      "min_occurrences": 1,
-      "note": "忽然领悟，可改为“豁然领悟”“顿然开悟”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "反噬",
-      "match_mode": "literal",
-      "category": "术法神通",
-      "min_occurrences": 1,
-      "note": "术法反伤自身，可改为“逆冲反伤”“反伤自身”",
       "exemptions": [],
       "enabled": true
     },
@@ -1488,7 +1434,7 @@
       "term": "天雷",
       "match_mode": "literal",
       "category": "天劫大道",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "天降之雷，可改为“天降雷霆”“九天神雷”",
       "exemptions": [],
       "enabled": true
@@ -1569,17 +1515,8 @@
       "term": "煞气",
       "match_mode": "literal",
       "category": "妖灵精怪",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "凶煞之气，可改为“凶戾之气”“戾气”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "怨气",
-      "match_mode": "literal",
-      "category": "妖灵精怪",
-      "min_occurrences": 1,
-      "note": "怨恨积聚之气，可改为“怨戾之气”“积怨”",
       "exemptions": [],
       "enabled": true
     },
@@ -1587,8 +1524,8 @@
       "term": "阴气",
       "match_mode": "literal",
       "category": "妖灵精怪",
-      "min_occurrences": 1,
-      "note": "阴寒之气，可改为“阴寒之气”“幽寒之气”",
+      "min_occurrences": 2,
+      "note": "阴寒之气，可改为“幽寒之气”“阴冷气息”",
       "exemptions": [],
       "enabled": true
     },
@@ -1596,7 +1533,7 @@
       "term": "精怪",
       "match_mode": "literal",
       "category": "妖灵精怪",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "草木鸟兽所化之灵，可改为“精魅”“物怪”",
       "exemptions": [],
       "enabled": true

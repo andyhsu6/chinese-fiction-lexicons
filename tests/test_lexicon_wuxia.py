@@ -80,7 +80,8 @@ def test_entry_quality(pack) -> None:
         assert entry.term == entry.term.strip()
         assert entry.match_mode == "literal"
         assert entry.category in ALLOWED_CATEGORIES
-        assert entry.min_occurrences == 1
+        # Weak-signal entries may require 2+ occurrences to suppress casual mentions.
+        assert entry.min_occurrences in (1, 2)
         assert entry.note and entry.note.strip()
         assert entry.enabled is True
         normalized.append(normalize_text_1to1(entry.term))

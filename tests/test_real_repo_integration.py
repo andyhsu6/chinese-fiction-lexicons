@@ -397,3 +397,26 @@ def test_disabled_and_downgraded_ban_ref(
         if hit.term in {"灵气", "筑基"}
     }
     assert downgraded == {"灵气": "warning_only", "筑基": "warning_only"}
+
+
+def test_modern_prose_has_no_genre_hits(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    """Ordinary modern prose must not trip any genre lexicon.
+
+    Regression guard for weak-signal candidates (法则/机缘/擂台/解药/外交…)
+    that read as genre terms in isolation but are ordinary modern Chinese in
+    context; such words belong outside the packs or need exemptions.
+    """
+
+    text = (
+        "公司按丛林法则运作，这次升职纯属机缘巧合。他受了外伤，医生说还得接骨，"
+        "好在找到了特效药这个解药。周末看擂台赛，回家路上经过黑店，还被长老会叫去谈话。"
+        "他自称闭关进修，实则靠人生历练顿悟，担心流量反噬。桌上摆着匕首和铠甲模型，"
+        "墙上挂着神殿挂画，几人酒后聊起魔兽世界和巨龙传说，抱怨霉运带来的怨气，"
+        "打游戏时聊僵尸粉，说咒语，去酒馆，谈黑道白道，讲衣钵相传，念出师不利。"
+    )
+    _, scanner = _compile(registry, script_maps, "都市")
+    report = scanner.scan_text(text)
+    assert report.hits == []
+    assert report.warnings == []
