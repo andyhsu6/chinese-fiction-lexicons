@@ -7,6 +7,7 @@ repository and temporary copies for determinism/tamper detection.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -21,7 +22,14 @@ from cfl.manifest import (
     sha256_file,
     write_manifest,
 )
-from cfl.validator import validate_repository
+from cfl.validator import (
+    validate_asset_bytes,
+    validate_common_words_text,
+    validate_lexicon_data,
+    validate_repository,
+    validate_rule_data,
+    validate_script_purity_document,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -664,3 +672,209 @@ def test_cli_validate_flags_broken_fixture(tmp_path: Path) -> None:
     )
     assert result.returncode == 1
     assert "invalid regular expression" in result.stdout
+
+
+# ---------------------------------------------------------------------------
+# Validation primitives: single-file / byte-level
+# ---------------------------------------------------------------------------
+
+
+def _real_bytes(relpath: str) -> bytes:
+    return (REPO_ROOT / relpath).read_bytes()
+
+
+def _real_json(relpath: str) -> object:
+    return json.loads(_real_bytes(relpath).decode("utf-8"))
+
+
+def test_validate_lexicon_data_valid_and_key_mismatch() -> None:
+    data = _real_json("lexicons/wuxia.json")
+
+    assert validate_lexicon_data(data) == []
+    assert validate_lexicon_data(data, expected_key="lexicon:wuxia") == []
+
+    mismatch = validate_lexicon_data(data, expected_key="lexicon:other")
+    assert has_error(mismatch, "key mismatch")
+
+    entries = [
+        {
+            "term": "基础词",
+            "match_mode": "literal",
+            "min_occurrences": 1,
+            "level": "high",
+        }
+    ]
+    level_errors = validate_lexicon_data(
+        valid_lexicon(entries=entries)
+    )
+    assert has_error(level_errors, "level")
+
+    for bad_exemptions in ("not-a-list", [""], [123]):
+        entries = [
+            {
+                "term": "基础词",
+                "match_mode": "literal",
+                "exemptions": bad_exemptions,
+            }
+        ]
+        errors = validate_lexicon_data(valid_lexicon(entries=entries))
+        assert errors, bad_exemptions
+        assert any("exemptions" in error for error in errors), errors
+
+    for bad in ([], 42):
+        errors = validate_lexicon_data(bad)
+        assert errors
+        assert has_error(errors, "top-level JSON value must be an object")
+
+
+def test_validate_rule_data_standalone_vs_cross_file() -> None:
+    standalone = valid_rule(
+        ban_refs=[{"lexicon_key": "lexicon:future_pack", "mode": "hard_ban"}],
+    )
+    assert validate_rule_data(standalone, known_lexicon_types=None) == []
+
+    regex_errors = validate_rule_data(
+        valid_rule(scale_patterns=[{"term": "("}]),
+        known_lexicon_types=None,
+    )
+    assert has_error(regex_errors, "invalid regular expression")
+
+    mode_errors = validate_rule_data(
+        valid_rule(
+            ban_refs=[
+                {"lexicon_key": "lexicon:future_pack", "mode": "soft_ban"}
+            ]
+        ),
+        known_lexicon_types=None,
+    )
+    assert has_error(mode_errors, "mode must be one of")
+
+    prefix_errors = validate_rule_data(
+        valid_rule(allow_refs=["rule:other"]),
+        known_lexicon_types=None,
+    )
+    assert has_error(prefix_errors, "must start with 'lexicon:'")
+
+    key_errors = validate_rule_data(
+        valid_rule(), expected_key="rule:other"
+    )
+    assert has_error(key_errors, "key mismatch")
+
+    unknown_errors = validate_rule_data(
+        standalone,
+        known_lexicon_types={"lexicon:wuxia": "domain"},
+    )
+    assert has_error(unknown_errors, "unknown lexicon reference")
+    assert has_error(unknown_errors, "lexicon:future_pack")
+
+
+def test_validate_script_purity_document_and_common_words_text() -> None:
+    purity = _real_json("common/script_purity.json")
+    assert validate_script_purity_document(purity) == []
+
+    bad_version = validate_script_purity_document(
+        valid_script_purity(schema_version="2.0")
+    )
+    assert has_error(bad_version, "schema_version")
+
+    assert validate_script_purity_document([])
+
+    unhashable_purity = valid_script_purity(strict_pairs={"A": {"x": 1}})
+    unhashable_errors = validate_script_purity_document(unhashable_purity)
+    assert has_error(unhashable_errors, "single character")
+
+    real_text = (REPO_ROOT / "common" / "common_words_zh.txt").read_text(
+        encoding="utf-8"
+    )
+    assert validate_common_words_text(real_text) == []
+
+    assert validate_common_words_text("# only a comment\n\n   \n")
+    assert validate_common_words_text("")
+
+
+def test_validate_asset_bytes_all_types_and_tamper_cases() -> None:
+    def digest(raw: bytes) -> str:
+        return hashlib.sha256(raw).hexdigest()
+
+    cases = [
+        ("lexicon", "lexicon:wuxia", "lexicons/wuxia.json"),
+        ("rule", "rule:wuxia", "rules/wuxia.json"),
+        ("common", "script_purity", "common/script_purity.json"),
+        ("common", "common_words_zh", "common/common_words_zh.txt"),
+    ]
+    for asset_type, key, relpath in cases:
+        raw = _real_bytes(relpath)
+        assert (
+            validate_asset_bytes(
+                asset_type, key, raw, expected_sha256=digest(raw)
+            )
+            == []
+        ), (asset_type, key)
+        assert (
+            validate_asset_bytes(
+                asset_type, key, raw, expected_sha256=digest(raw).upper()
+            )
+            == []
+        ), (asset_type, key, "uppercase")
+
+    wuxia_bytes = _real_bytes("lexicons/wuxia.json")
+
+    for bad_sha in ("", "not-a-hex", "a" * 63):
+        errors = validate_asset_bytes(
+            "lexicon", "lexicon:wuxia", wuxia_bytes, expected_sha256=bad_sha
+        )
+        assert errors
+        assert any("sha256" in error for error in errors), errors
+        assert any(
+            "invalid" in error or "format" in error for error in errors
+        ), errors
+        assert not any("mismatch" in error for error in errors), errors
+
+    mismatch = validate_asset_bytes(
+        "lexicon", "lexicon:wuxia", wuxia_bytes, expected_sha256="0" * 64
+    )
+    assert has_error(mismatch, "sha256", "mismatch")
+
+    assert has_error(
+        validate_asset_bytes(
+            "lexicon", "lexicon:wuxia", b"\xff\xfe", expected_sha256=None
+        ),
+        "invalid UTF-8",
+    )
+    assert has_error(
+        validate_asset_bytes(
+            "lexicon", "lexicon:wuxia", b"{bad", expected_sha256=None
+        ),
+        "invalid JSON",
+    )
+    assert has_error(
+        validate_asset_bytes(
+            "lexicon", "lexicon:wuxia", b"[]", expected_sha256=None
+        ),
+        "must be an object",
+    )
+    assert has_error(
+        validate_asset_bytes("unknown", "whatever", b"{}", expected_sha256=None),
+        "unknown asset_type",
+    )
+    assert has_error(
+        validate_asset_bytes(
+            "common", "other_common", b"word", expected_sha256=None
+        ),
+        "unknown common asset key",
+    )
+    assert has_error(
+        validate_asset_bytes(
+            "lexicon", "lexicon:other", wuxia_bytes, expected_sha256=None
+        ),
+        "mismatch",
+    )
+    assert has_error(
+        validate_asset_bytes(
+            "common",
+            "script_purity",
+            b'{"schema_version":"1.0","strict_pairs":{"A":{"x":1}}}',
+            expected_sha256=None,
+        ),
+        "single character",
+    )

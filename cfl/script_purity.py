@@ -157,11 +157,11 @@ def validate_script_purity_data(data: dict[str, Any]) -> list[str]:
             if overlap:
                 errors.append(
                     f"key sets {first} and {second} overlap: "
-                    f"{sorted(overlap)!r}"
+                    f"{sorted(overlap, key=repr)!r}"
                 )
 
-    strict_values = list(strict.values())
-    if len(set(strict_values)) != len(strict):
+    strict_values = [v for v in strict.values() if isinstance(v, str)]
+    if len(set(strict_values)) != len(strict_values):
         errors.append("strict_pairs values are not unique (not bijective)")
     if set(strict) & set(strict_values):
         errors.append("strict_pairs keys and values overlap")
@@ -169,7 +169,7 @@ def validate_script_purity_data(data: dict[str, Any]) -> list[str]:
     if overlap_other:
         errors.append(
             "strict_pairs values overlap other table keys: "
-            f"{sorted(overlap_other)!r}"
+            f"{sorted(overlap_other, key=repr)!r}"
         )
     return errors
 
