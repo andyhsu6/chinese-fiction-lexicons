@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "lexicon_key": "lexicon:xuanhuan",
   "lexicon_type": "domain",
   "name": "玄幻/西幻词库",
@@ -392,6 +392,51 @@
       "enabled": true
     },
     {
+      "term": "咒语",
+      "match_mode": "literal",
+      "category": "魔法斗技",
+      "min_occurrences": 1,
+      "note": "施法念诵的词句，可改为“法咒”“咒文”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "施法",
+      "match_mode": "literal",
+      "category": "魔法斗技",
+      "min_occurrences": 1,
+      "note": "施展法术，可改为“行法”“运术”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "战气",
+      "match_mode": "literal",
+      "category": "魔法斗技",
+      "min_occurrences": 1,
+      "note": "战斗凝聚的气，可改为“战意之气”“斗志之气”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "战技",
+      "match_mode": "literal",
+      "category": "魔法斗技",
+      "min_occurrences": 1,
+      "note": "战斗技法，可改为“搏杀之术”“临阵技艺”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "武技",
+      "match_mode": "literal",
+      "category": "魔法斗技",
+      "min_occurrences": 1,
+      "note": "武艺技法，可改为“武艺技法”“格斗之术”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
       "term": "血脉觉醒",
       "match_mode": "literal",
       "category": "血脉领域",
@@ -671,6 +716,330 @@
       "enabled": true
     },
     {
+      "term": "矮人",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "奇幻矮人族，可改为“矮身族”“短身族”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "鱼人",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "半人半鱼的种族，可改为“鱼首族”“水族”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "异兽",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "奇异的兽类，可改为“奇兽”“异种兽类”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "飞龙",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "有翼的龙形兽，可改为“翼龙”“飞翼兽”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "龙人",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "龙形人种族，可改为“龙裔”“龙形人”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "半精灵",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "人与精灵混血，可改为“混血后裔”“半血后裔”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "暗精灵",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "居于地底的精灵分支，可改为“地底精灵分支”“幽居精灵”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "血精灵",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "以血为契的精灵分支，可改为“血契后裔”“赤血后裔”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "魔兽",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "凶暴的魔化兽类，可改为“魔化兽”“凶暴兽类”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "凶兽",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "凶猛的兽类，可改为“猛兽”“凶暴兽类”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "魔物",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "魔化的怪物，可改为“魔化怪物”“怪物”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "巨兽",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "体型巨大的兽类，可改为“巨型凶物”“庞然大物”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "巨龙",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "巨大的龙，可改为“大龙”“龙形巨物”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "亚龙",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "次等龙类，可改为“类龙”“龙属兽”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "骷髅兵",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "骷髅形态的兵卒，可改为“骸骨兵”“白骨兵卒”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "应龙",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "有翼的神龙，可改为“翼龙”“神龙”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "九尾狐",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "九尾妖狐，可改为“多尾妖狐”“妖狐”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "白泽",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "通晓万物之神兽，可改为“通灵神兽”“知物神兽”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "穷奇",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "四凶之一，可改为“恶兽”“凶戾之兽”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "毕方",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "火鸟形神兽，可改为“火鸟”“赤焰神鸟”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "山魈",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "山中精怪，可改为“山魅”“山怪”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "魑魅",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "山林精怪，可改为“精魅”“山魅”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "魍魉",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "水泽精怪，可改为“水魅”“幽魅”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "旱魃",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "致旱的鬼怪，可改为“旱鬼”“旱魔”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "罔象",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "水怪，可改为“水怪”“水魅”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "化蛇",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "蛇形异兽，可改为“异蛇”“蛇形兽”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "蛊雕",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "鸟形异兽，可改为“异鸟”“雕形兽”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "九婴",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "九首水火之怪，可改为“九首凶物”“多头怪物”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "相柳",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "九首蛇身之怪，可改为“九首蛇怪”“蛇身巨怪”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "怨灵",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "含怨的灵体，可改为“怨魂”“积怨之灵”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "幽灵",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "幽魂，可改为“幽魂”“游魂”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "僵尸",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "僵硬的尸体所化，可改为“行尸”“僵鬼”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "兽潮",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "兽群暴动，可改为“兽群暴动”“群兽来袭”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "龙息",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "龙吐出的吐息，可改为“龙之吐息”“龙焰”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "龙威",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "龙族的威压气势，可改为“威压气势”“慑人威势”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "世界树",
+      "match_mode": "literal",
+      "category": "异界种族",
+      "min_occurrences": 1,
+      "note": "支撑世界的巨树，可改为“通天巨树”“生命之树”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
       "term": "圣骑士",
       "match_mode": "literal",
       "category": "职业公会",
@@ -851,6 +1220,51 @@
       "enabled": true
     },
     {
+      "term": "龙骑士",
+      "match_mode": "literal",
+      "category": "职业公会",
+      "min_occurrences": 1,
+      "note": "驾驭巨龙的骑士，可改为“驭龙武士”“龙骑武士”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "酒馆",
+      "match_mode": "literal",
+      "category": "职业公会",
+      "min_occurrences": 1,
+      "note": "供人饮酒的场所，可改为“饮坊”“酒家”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "领主",
+      "match_mode": "literal",
+      "category": "职业公会",
+      "min_occurrences": 1,
+      "note": "领地的统治者，可改为“封地之主”“领地之主”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "城主",
+      "match_mode": "literal",
+      "category": "职业公会",
+      "min_occurrences": 1,
+      "note": "一城之主，可改为“城守”“城池之主”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "魔法学院",
+      "match_mode": "literal",
+      "category": "职业公会",
+      "min_occurrences": 1,
+      "note": "传授魔法的学院，可改为“法师学院”“奥法学院”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
       "term": "法杖",
       "match_mode": "literal",
       "category": "奇幻器物",
@@ -1027,6 +1441,24 @@
       "category": "奇幻器物",
       "min_occurrences": 1,
       "note": "改用现实中的物品或材料名称",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "神殿",
+      "match_mode": "literal",
+      "category": "奇幻器物",
+      "min_occurrences": 1,
+      "note": "供奉神明的殿宇，可改为“神祠”“圣殿”",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "铠甲",
+      "match_mode": "literal",
+      "category": "奇幻器物",
+      "min_occurrences": 1,
+      "note": "护身甲胄，可改为“甲胄”“护甲”",
       "exemptions": [],
       "enabled": true
     }

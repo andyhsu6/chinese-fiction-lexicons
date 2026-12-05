@@ -40,6 +40,15 @@ REQUIRED_TERMS = {
     "圣骑士",
     "炼金术士",
     "魔晶",
+    # 2026-12 扩充
+    "魔兽",
+    "异兽",
+    "巨龙",
+    "九尾狐",
+    "应龙",
+    "龙骑士",
+    "世界树",
+    "魔法学院",
 }
 
 
@@ -75,7 +84,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:xuanhuan"
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.1.0"
     assert pack.name == "玄幻/西幻词库"
     assert pack.description
     assert pack.exemptions == ()
@@ -92,8 +101,8 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert len(entries) >= 75
-    assert 85 <= len(entries) <= 115
+    # Only a quality floor is asserted; the curated pack keeps growing.
+    assert len(entries) >= 140
 
     normalized: list[str] = []
     for entry in entries:

@@ -26,6 +26,7 @@ ALLOWED_CATEGORIES = {
     "宗门秘境",
     "术法神通",
     "天劫大道",
+    "妖灵精怪",
 }
 
 REQUIRED_TERMS = {
@@ -38,6 +39,17 @@ REQUIRED_TERMS = {
     "法宝",
     "乾坤袋",
     "神通",
+    # 2026-12 扩充
+    "散仙",
+    "地仙",
+    "灵草",
+    "三昧真火",
+    "妖兽",
+    "灵兽",
+    "精怪",
+    "妖气",
+    "天雷",
+    "洞天福地",
 }
 
 
@@ -78,7 +90,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:xianxia"
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.1.0"
     assert pack.name == "修仙/仙侠词库"
     assert pack.description
     assert pack.exemptions == ("灵丹妙药",)
@@ -95,7 +107,8 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert 100 <= len(entries) <= 135
+    # Only a quality floor is asserted; the curated pack keeps growing.
+    assert len(entries) >= 150
 
     normalized: list[str] = []
     for entry in entries:
