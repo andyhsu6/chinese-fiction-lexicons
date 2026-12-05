@@ -13,13 +13,19 @@ import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+
+import pytest
 
 from cfl.manifest import (
+    AssetDiff,
     build_manifest,
     check_manifest,
+    diff_manifest,
     parse_common_words_meta,
+    resolve_safe_path,
     sha256_file,
+    validate_manifest_relpath,
     write_manifest,
 )
 from cfl.validator import (
@@ -878,3 +884,359 @@ def test_validate_asset_bytes_all_types_and_tamper_cases() -> None:
         ),
         "single character",
     )
+
+
+# ---------------------------------------------------------------------------
+# Manifest diff primitives: safe paths and offline diffing
+# ---------------------------------------------------------------------------
+
+
+def _lexicon_bytes(version: str, key: str = "lexicon:base") -> bytes:
+    return json.dumps(
+        {
+            "schema_version": "1.0",
+            "version": version,
+            "lexicon_key": key,
+            "lexicon_type": "domain",
+            "name": "测试词库",
+            "entries": [],
+        },
+        ensure_ascii=False,
+        indent=2,
+    ).encode("utf-8")
+
+
+def _sha256_bytes(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _write_bytes(path: Path, raw: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+
+
+def _manifest_entry(path: str, version: str, sha256: str) -> dict[str, str]:
+    return {"path": path, "version": version, "sha256": sha256}
+
+
+def test_validate_manifest_relpath_accepts_valid_and_rejects_unsafe() -> None:
+    for rel_path in (
+        "lexicons/wuxia.json",
+        "rules/wuxia.json",
+        "common/script_purity.json",
+        "common/common_words_zh.txt",
+    ):
+        result = validate_manifest_relpath(rel_path)
+        assert isinstance(result, PurePosixPath)
+        assert result.as_posix() == rel_path
+
+    for bad in (
+        "",
+        "/etc/passwd",
+        "lexicons/../secret.json",
+        "lexicons/./wuxia.json",
+        "lexicons\\wuxia.json",
+        "C:/lexicons/wuxia.json",
+        "lexicons/wuxia.json\x00",
+        "tools/evil.py",
+        "../manifest.json",
+        "lexicons/",
+        "lexicons//wuxia.json",
+    ):
+        with pytest.raises(ValueError):
+            validate_manifest_relpath(bad)
+
+
+def test_resolve_safe_path_blocks_symlink_escape(tmp_path: Path) -> None:
+    override = tmp_path / "override"
+    target = override / "lexicons" / "wuxia.json"
+    _write_bytes(target, b"{}")
+
+    resolved = resolve_safe_path(override, "lexicons/wuxia.json")
+    assert resolved == (override / "lexicons" / "wuxia.json").resolve()
+    assert resolved.is_relative_to(override.resolve())
+
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret.json").write_text("{}", encoding="utf-8")
+
+    # A symlinked intermediate directory escaping the root must be rejected.
+    escaped_dir_root = tmp_path / "escaped_dir_root"
+    escaped_dir_root.mkdir()
+    (escaped_dir_root / "lexicons").symlink_to(
+        outside, target_is_directory=True
+    )
+    with pytest.raises(ValueError):
+        resolve_safe_path(escaped_dir_root, "lexicons/wuxia.json")
+
+    # A symlinked file pointing outside the root must be rejected too.
+    escaped_file_root = tmp_path / "escaped_file_root"
+    (escaped_file_root / "rules").mkdir(parents=True)
+    (escaped_file_root / "rules" / "evil.json").symlink_to(
+        outside / "secret.json"
+    )
+    with pytest.raises(ValueError):
+        resolve_safe_path(escaped_file_root, "rules/evil.json")
+
+    # A dangling symlink pointing outside the root must also be rejected.
+    dangling_root = tmp_path / "dangling_root"
+    (dangling_root / "rules").mkdir(parents=True)
+    (dangling_root / "rules" / "dangling.json").symlink_to(
+        outside / "nonexistent.json"
+    )
+    with pytest.raises(ValueError):
+        resolve_safe_path(dangling_root, "rules/dangling.json")
+
+    # A symlink loop must raise ValueError rather than unhandled RuntimeError.
+    loop_root = tmp_path / "loop_root"
+    (loop_root / "rules").mkdir(parents=True)
+    (loop_root / "rules" / "loop_a.json").symlink_to(
+        loop_root / "rules" / "loop_b.json"
+    )
+    (loop_root / "rules" / "loop_b.json").symlink_to(
+        loop_root / "rules" / "loop_a.json"
+    )
+    with pytest.raises(ValueError):
+        resolve_safe_path(loop_root, "rules/loop_a.json")
+
+    # A symlink staying inside the root is permitted.
+    inroot_link = override / "lexicons" / "alias.json"
+    inroot_link.symlink_to(target)
+    assert resolve_safe_path(override, "lexicons/alias.json") == target.resolve()
+
+
+def test_diff_manifest_handles_unreadable_local_file(tmp_path: Path) -> None:
+    base_dir = tmp_path / "base"
+    unreadable = base_dir / "lexicons" / "locked.json"
+    payload = _lexicon_bytes("1.0.0")
+    _write_bytes(unreadable, payload)
+
+    remote_manifest = {
+        "schema_version": "1.0",
+        "lexicons": {
+            "lexicon:locked": {
+                "path": "lexicons/locked.json",
+                "version": "1.0.0",
+                "sha256": _sha256_bytes(payload),
+            }
+        },
+        "rules": {},
+        "common": {},
+    }
+
+    unreadable.chmod(0o000)
+    try:
+        try:
+            unreadable.read_bytes()
+        except PermissionError:
+            pass
+        else:
+            pytest.skip("current user bypasses chmod 000")
+
+        diffs = diff_manifest(remote_manifest, base_dir)
+        assert len(diffs) == 1
+        assert diffs[0].status == "update_available"
+        assert diffs[0].local_sha256 is None
+        assert diffs[0].local_version is None
+    finally:
+        unreadable.chmod(0o644)
+
+
+def test_diff_manifest_statuses_and_override_precedence(
+    tmp_path: Path,
+) -> None:
+    base_dir = tmp_path / "base"
+    override_dir = tmp_path / "override"
+
+    unchanged = _lexicon_bytes("1.0.0")
+    updated_new = _lexicon_bytes("2.0.0")
+    stale_old = _lexicon_bytes("1.0.0")
+    corrupt = b"{not json"
+    words = "# version: 2.0.0\n天地\n玄黄\n".encode("utf-8")
+    brand_new_sha = _sha256_bytes(b"brand-new-remote-bytes")
+
+    _write_bytes(base_dir / "lexicons" / "unchanged.json", unchanged)
+    _write_bytes(base_dir / "lexicons" / "updated.json", stale_old)
+    _write_bytes(override_dir / "lexicons" / "updated.json", updated_new)
+    _write_bytes(base_dir / "lexicons" / "stale.json", stale_old)
+    _write_bytes(override_dir / "lexicons" / "corrupt.json", corrupt)
+    _write_bytes(override_dir / "common" / "common_words_zh.txt", words)
+
+    remote_manifest = {
+        "schema_version": "1.0",
+        "package_version": "1.0.0",
+        "lexicons": {
+            "unchanged": _manifest_entry(
+                "lexicons/unchanged.json", "1.0.0", _sha256_bytes(unchanged)
+            ),
+            "updated": _manifest_entry(
+                "lexicons/updated.json", "2.0.0", _sha256_bytes(updated_new)
+            ),
+            "stale": _manifest_entry(
+                "lexicons/stale.json", "2.0.0", _sha256_bytes(updated_new)
+            ),
+            "brand_new": _manifest_entry(
+                "lexicons/brand_new.json", "1.0.0", brand_new_sha
+            ),
+            "corrupt": _manifest_entry(
+                "lexicons/corrupt.json", "1.0.0", _sha256_bytes(updated_new)
+            ),
+        },
+        "rules": {},
+        "common": {
+            "common_words_zh": _manifest_entry(
+                "common/common_words_zh.txt", "2.0.0", _sha256_bytes(words)
+            )
+        },
+    }
+
+    diffs = diff_manifest(remote_manifest, base_dir, override_dir)
+    assert all(isinstance(item, AssetDiff) for item in diffs)
+    by_key = {(item.asset_type, item.key): item for item in diffs}
+
+    # Deterministic ordering: sections in order, keys sorted within a section.
+    assert [item.key for item in diffs if item.asset_type == "lexicon"] == [
+        "brand_new",
+        "corrupt",
+        "stale",
+        "unchanged",
+        "updated",
+    ]
+    assert [item.asset_type for item in diffs] == [
+        "lexicon",
+        "lexicon",
+        "lexicon",
+        "lexicon",
+        "lexicon",
+        "common",
+    ]
+
+    unchanged_diff = by_key[("lexicon", "unchanged")]
+    assert unchanged_diff.status == "up_to_date"
+    assert unchanged_diff.local_version == "1.0.0"
+    assert unchanged_diff.remote_version == "1.0.0"
+    assert unchanged_diff.local_sha256 == unchanged_diff.remote_sha256
+    assert unchanged_diff.path == "lexicons/unchanged.json"
+
+    # override_dir wins over the stale copy in base_dir.
+    updated_diff = by_key[("lexicon", "updated")]
+    assert updated_diff.status == "up_to_date"
+    assert updated_diff.local_version == "2.0.0"
+    assert updated_diff.local_sha256 == _sha256_bytes(updated_new)
+
+    stale_diff = by_key[("lexicon", "stale")]
+    assert stale_diff.status == "update_available"
+    assert stale_diff.local_version == "1.0.0"
+    assert stale_diff.local_sha256 == _sha256_bytes(stale_old)
+    assert stale_diff.local_sha256 != stale_diff.remote_sha256
+
+    new_diff = by_key[("lexicon", "brand_new")]
+    assert new_diff.status == "new"
+    assert new_diff.local_version is None
+    assert new_diff.local_sha256 is None
+
+    corrupt_diff = by_key[("lexicon", "corrupt")]
+    assert corrupt_diff.status == "update_available"
+    assert corrupt_diff.local_version is None
+    assert corrupt_diff.local_sha256 == _sha256_bytes(corrupt)
+
+    words_diff = by_key[("common", "common_words_zh")]
+    assert words_diff.status == "up_to_date"
+    assert words_diff.local_version == "2.0.0"
+    assert words_diff.path == "common/common_words_zh.txt"
+
+    payload = new_diff.to_dict()
+    assert set(payload) == {
+        "asset_type",
+        "key",
+        "path",
+        "local_version",
+        "remote_version",
+        "local_sha256",
+        "remote_sha256",
+        "status",
+    }
+    assert json.loads(json.dumps(payload)) == payload
+
+
+def test_diff_manifest_rejects_bad_schema_sections_fields_or_directory_collision(
+    tmp_path: Path,
+) -> None:
+    base_dir = tmp_path / "base"
+    override_dir = tmp_path / "override"
+    raw = _lexicon_bytes("1.0.0")
+    _write_bytes(base_dir / "lexicons" / "base.json", raw)
+    good_sha = _sha256_bytes(raw)
+
+    def valid_remote() -> dict[str, object]:
+        return {
+            "schema_version": "1.0",
+            "package_version": "1.0.0",
+            "lexicons": {
+                "base": _manifest_entry(
+                    "lexicons/base.json", "1.0.0", good_sha
+                )
+            },
+            "rules": {},
+            "common": {},
+        }
+
+    bad_schema = valid_remote()
+    bad_schema["schema_version"] = "2.0"
+    with pytest.raises(ValueError):
+        diff_manifest(bad_schema, base_dir)
+
+    missing_section = valid_remote()
+    missing_section.pop("rules")
+    with pytest.raises(ValueError):
+        diff_manifest(missing_section, base_dir)
+
+    non_dict_section = valid_remote()
+    non_dict_section["lexicons"] = []
+    with pytest.raises(ValueError):
+        diff_manifest(non_dict_section, base_dir)
+
+    bad_path = valid_remote()
+    bad_path["lexicons"] = {
+        "base": _manifest_entry("../escape.json", "1.0.0", good_sha)
+    }
+    with pytest.raises(ValueError):
+        diff_manifest(bad_path, base_dir)
+
+    bad_sha = valid_remote()
+    bad_sha["lexicons"] = {
+        "base": _manifest_entry("lexicons/base.json", "1.0.0", "bad")
+    }
+    with pytest.raises(ValueError):
+        diff_manifest(bad_sha, base_dir)
+
+    empty_version = valid_remote()
+    empty_version["lexicons"] = {
+        "base": _manifest_entry("lexicons/base.json", "", good_sha)
+    }
+    with pytest.raises(ValueError):
+        diff_manifest(empty_version, base_dir)
+
+    # Uppercase remote hashes are normalized to lowercase and still match.
+    uppercase_remote = valid_remote()
+    uppercase_remote["lexicons"] = {
+        "base": _manifest_entry(
+            "lexicons/base.json", "1.0.0", good_sha.upper()
+        )
+    }
+    uppercase_diffs = diff_manifest(uppercase_remote, base_dir)
+    assert len(uppercase_diffs) == 1
+    assert uppercase_diffs[0].remote_sha256 == good_sha
+    assert uppercase_diffs[0].status == "up_to_date"
+
+    # A directory at the override target must fail, not fall back to base_dir.
+    (override_dir / "lexicons" / "base.json").mkdir(parents=True)
+    with pytest.raises(ValueError):
+        diff_manifest(valid_remote(), base_dir, override_dir)
+
+    # A directory at the base target must fail as well when no override hit.
+    (base_dir / "lexicons" / "base.json").unlink()
+    (base_dir / "lexicons" / "base.json").mkdir()
+    with pytest.raises(ValueError):
+        diff_manifest(valid_remote(), base_dir)
+

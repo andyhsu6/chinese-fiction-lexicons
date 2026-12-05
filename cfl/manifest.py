@@ -14,8 +14,10 @@ import json
 import os
 import re
 import tempfile
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 __all__ = [
@@ -24,12 +26,22 @@ __all__ = [
     "build_manifest",
     "check_manifest",
     "write_manifest",
+    "AssetDiff",
+    "validate_manifest_relpath",
+    "resolve_safe_path",
+    "diff_manifest",
 ]
 
 _SCHEMA_VERSION = "1.0"
 _COMMON_WORDS_VERSION_RE = re.compile(r"#\s*version:\s*(\S+)")
 _GENERATED_AT_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$"
+)
+_SHA256_HEX_RE = re.compile(r"[0-9a-fA-F]{64}")
+_DEFAULT_ALLOWED_PREFIXES: tuple[str, ...] = (
+    "lexicons/",
+    "rules/",
+    "common/",
 )
 
 
@@ -361,3 +373,285 @@ def write_manifest(
             os.unlink(temp_name)
 
     return manifest_path
+
+
+# ---------------------------------------------------------------------------
+# Safe relative paths
+# ---------------------------------------------------------------------------
+
+
+def validate_manifest_relpath(
+    rel_path: str,
+    *,
+    allowed_prefixes: tuple[str, ...] = _DEFAULT_ALLOWED_PREFIXES,
+) -> PurePosixPath:
+    """Validate a manifest-relative POSIX path and return it normalized.
+
+    Validation is intentionally strict: empty strings, NUL bytes, backslashes,
+    colons (Windows drive prefixes), absolute or trailing-slash paths, padding
+    whitespace, ``""``/``"."``/``".."`` segments, and paths outside
+    *allowed_prefixes* all raise :class:`ValueError`.
+    """
+
+    if not isinstance(rel_path, str) or not rel_path:
+        raise ValueError(f"manifest path must be a non-empty string: {rel_path!r}")
+    if "\x00" in rel_path:
+        raise ValueError(f"manifest path must not contain NUL bytes: {rel_path!r}")
+    if "\\" in rel_path:
+        raise ValueError(
+            f"manifest path must use '/' separators only: {rel_path!r}"
+        )
+    if ":" in rel_path:
+        raise ValueError(f"manifest path must not contain ':': {rel_path!r}")
+    if rel_path.startswith("/") or rel_path.endswith("/"):
+        raise ValueError(
+            f"manifest path must be relative and must not end with '/': "
+            f"{rel_path!r}"
+        )
+    if rel_path != rel_path.strip():
+        raise ValueError(
+            f"manifest path must not have leading or trailing whitespace: "
+            f"{rel_path!r}"
+        )
+
+    # ``PurePosixPath`` silently collapses ``"."`` and repeated slashes, so the
+    # raw string must be split and checked segment by segment.
+    segments = rel_path.split("/")
+    if any(segment in ("", ".", "..") for segment in segments):
+        raise ValueError(
+            f"manifest path must not contain empty, '.' or '..' segments: "
+            f"{rel_path!r}"
+        )
+
+    if not any(
+        rel_path.startswith(prefix) and len(rel_path) > len(prefix)
+        for prefix in allowed_prefixes
+    ):
+        raise ValueError(
+            f"manifest path must start with one of {allowed_prefixes!r} and "
+            f"name a file: {rel_path!r}"
+        )
+
+    return PurePosixPath(rel_path)
+
+
+def resolve_safe_path(
+    root_dir: Path,
+    rel_path: str,
+    *,
+    allowed_prefixes: tuple[str, ...] = _DEFAULT_ALLOWED_PREFIXES,
+) -> Path:
+    """Resolve *rel_path* under *root_dir*, rejecting symlink escapes.
+
+    Every intermediate and final component is resolved; a symlink (including a
+    dangling one) or an existing file that points outside *root_dir* raises
+    :class:`ValueError`. Non-existent targets inside the root resolve cleanly.
+    """
+
+    safe_rel = validate_manifest_relpath(
+        rel_path, allowed_prefixes=allowed_prefixes
+    )
+    root_resolved = Path(root_dir).resolve()
+
+    try:
+        current = root_resolved
+        for part in safe_rel.parts:
+            current = current / part
+            if current.is_symlink() or current.exists():
+                if not current.resolve().is_relative_to(root_resolved):
+                    raise ValueError(
+                        f"path {rel_path!r} escapes root directory "
+                        f"{root_dir!r}"
+                    )
+
+        target = (root_resolved / Path(*safe_rel.parts)).resolve()
+    except RuntimeError as exc:
+        raise ValueError(
+            f"cannot resolve path {rel_path!r} under {root_dir!r}: {exc}"
+        ) from exc
+    if not target.is_relative_to(root_resolved):
+        raise ValueError(
+            f"path {rel_path!r} escapes root directory {root_dir!r}"
+        )
+    return target
+
+
+# ---------------------------------------------------------------------------
+# Offline manifest diffing
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AssetDiff:
+    """One asset compared between a remote manifest and the local filesystem."""
+
+    asset_type: str
+    key: str
+    path: str
+    local_version: str | None
+    remote_version: str
+    local_sha256: str | None
+    remote_sha256: str
+    status: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def _read_local_version(
+    asset_type: str, key: str, path: Path
+) -> str | None:
+    """Best-effort version extraction; corrupt local files yield ``None``."""
+
+    if asset_type == "common" and key == "common_words_zh":
+        try:
+            version, _ = parse_common_words_meta(path, "")
+        except (OSError, UnicodeDecodeError):
+            return None
+        return version or None
+
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if isinstance(data, dict):
+        version = data.get("version")
+        if isinstance(version, str) and version:
+            return version
+    return None
+
+
+def diff_manifest(
+    remote_manifest: Mapping[str, Any],
+    base_dir: Path,
+    override_dir: Path | None = None,
+) -> list[AssetDiff]:
+    """Compare *remote_manifest* against local files without any network I/O.
+
+    *override_dir* (when given) takes precedence over *base_dir* for each
+    asset. Raises :class:`ValueError` for malformed manifests, unsafe paths and
+    non-regular local files.
+    """
+
+    if not isinstance(remote_manifest, Mapping):
+        raise ValueError("remote manifest must be a mapping")
+    if remote_manifest.get("schema_version") != _SCHEMA_VERSION:
+        raise ValueError(
+            "remote manifest schema_version must be "
+            f"{_SCHEMA_VERSION!r}"
+        )
+
+    sections: dict[str, Mapping[Any, Any]] = {}
+    for section in ("lexicons", "rules", "common"):
+        value = remote_manifest.get(section)
+        if not isinstance(value, Mapping):
+            raise ValueError(
+                f"remote manifest section {section!r} must be a mapping"
+            )
+        sections[section] = value
+
+    results: list[AssetDiff] = []
+    for section, asset_type in (
+        ("lexicons", "lexicon"),
+        ("rules", "rule"),
+        ("common", "common"),
+    ):
+        entries = sections[section]
+        for key in entries:
+            if not isinstance(key, str) or not key:
+                raise ValueError(
+                    f"remote manifest {section!r} key must be a non-empty "
+                    f"string: {key!r}"
+                )
+
+        for key in sorted(entries):
+            entry = entries[key]
+            if not isinstance(entry, Mapping):
+                raise ValueError(
+                    f"remote manifest entry {section}.{key} must be a mapping"
+                )
+
+            rel_path = entry.get("path")
+            safe_rel = validate_manifest_relpath(rel_path)
+
+            remote_version = entry.get("version")
+            if not isinstance(remote_version, str) or not remote_version:
+                raise ValueError(
+                    f"remote manifest entry {section}.{key} version must be a "
+                    f"non-empty string: {remote_version!r}"
+                )
+
+            raw_sha256 = entry.get("sha256")
+            if (
+                not isinstance(raw_sha256, str)
+                or _SHA256_HEX_RE.fullmatch(raw_sha256) is None
+            ):
+                raise ValueError(
+                    f"remote manifest entry {section}.{key} sha256 must be a "
+                    f"64-character hex string: {raw_sha256!r}"
+                )
+            remote_sha256 = raw_sha256.lower()
+
+            effective_path: Path | None = None
+            if override_dir is not None:
+                cand = resolve_safe_path(override_dir, rel_path)
+                if cand.is_dir():
+                    raise ValueError(
+                        f"local override path is a directory: {cand}"
+                    )
+                if cand.is_file():
+                    effective_path = cand
+                elif cand.exists():
+                    raise ValueError(
+                        f"local override path is not a regular file: {cand}"
+                    )
+
+            if effective_path is None:
+                cand = resolve_safe_path(base_dir, rel_path)
+                if cand.is_dir():
+                    raise ValueError(
+                        f"local base path is a directory: {cand}"
+                    )
+                if cand.is_file():
+                    effective_path = cand
+                elif cand.exists():
+                    raise ValueError(
+                        f"local base path is not a regular file: {cand}"
+                    )
+
+            if effective_path is None:
+                local_version = None
+                local_sha256 = None
+                status = "new"
+            else:
+                try:
+                    local_sha256 = sha256_file(effective_path)
+                except OSError:
+                    local_sha256 = None
+                    local_version = None
+                    status = "update_available"
+                else:
+                    local_version = _read_local_version(
+                        asset_type, key, effective_path
+                    )
+                    status = (
+                        "up_to_date"
+                        if local_sha256 == remote_sha256
+                        else "update_available"
+                    )
+
+            results.append(
+                AssetDiff(
+                    asset_type=asset_type,
+                    key=key,
+                    path=safe_rel.as_posix(),
+                    local_version=local_version,
+                    remote_version=remote_version,
+                    local_sha256=local_sha256,
+                    remote_sha256=remote_sha256,
+                    status=status,
+                )
+            )
+
+    return results
+
