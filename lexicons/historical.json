@@ -209,7 +209,7 @@
       "match_mode": "literal",
       "category": "官制朝堂",
       "min_occurrences": 1,
-      "note": "古代跨省军政长官，可改为“大区总督”“总揽大臣”等称谓",
+      "note": "古代跨省军政长官，可改为“地方大员”“方面大员”等称谓",
       "exemptions": [],
       "enabled": true
     },
@@ -614,7 +614,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "古代官员自称，可改为“我”“本官长”等中性说法",
+      "note": "古代官员自称，可改为“我”“在下”等中性说法",
       "exemptions": [],
       "enabled": true
     },
@@ -1010,7 +1010,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "国家祭祀与政权象征，可改为“国本”“社稷坛”",
+      "note": "国家祭祀与政权象征，可改为“国本”“宗社”",
       "exemptions": [],
       "enabled": true
     },
@@ -1131,7 +1131,7 @@
       "match_mode": "literal",
       "category": "古代器物",
       "min_occurrences": 1,
-      "note": "古代以流沙计时的器具，可改为“计时沙漏”“计时器”等泛称",
+      "note": "古代以流沙计时的器具，可改为“流沙计时器”“计时器具”等泛称",
       "exemptions": [],
       "enabled": true
     },
@@ -1689,7 +1689,7 @@
       "match_mode": "literal",
       "category": "军制刑律",
       "min_occurrences": 1,
-      "note": "军政统帅，可改为“统帅”“大都督”",
+      "note": "军政统帅，可改为“统帅”“总领兵马”",
       "exemptions": [],
       "enabled": true
     },
@@ -1716,7 +1716,7 @@
       "match_mode": "literal",
       "category": "军制刑律",
       "min_occurrences": 1,
-      "note": "中级武官，可改为“副将官”“副帅”",
+      "note": "中级武官，可改为“佐将”“副帅”",
       "exemptions": [],
       "enabled": true
     },
@@ -1761,7 +1761,7 @@
       "match_mode": "literal",
       "category": "军制刑律",
       "min_occurrences": 1,
-      "note": "清代军政编制，可改为“旗营”“八旗营”",
+      "note": "清代军政编制，可改为“旗营”“旗兵编制”",
       "exemptions": [],
       "enabled": true
     },
@@ -1851,7 +1851,7 @@
       "match_mode": "literal",
       "category": "军制刑律",
       "min_occurrences": 1,
-      "note": "朝堂杖责，可改为“杖刑”“廷杖责罚”",
+      "note": "朝堂杖责，可改为“杖刑”“当廷用刑”",
       "exemptions": [],
       "enabled": true
     },
