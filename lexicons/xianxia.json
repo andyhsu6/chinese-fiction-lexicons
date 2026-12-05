@@ -546,7 +546,7 @@
       "term": "灵草",
       "match_mode": "literal",
       "category": "法宝丹药",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "含灵气的草药，可改为“灵性药草”“仙草”",
       "exemptions": [],
       "enabled": true
@@ -555,7 +555,7 @@
       "term": "灵液",
       "match_mode": "literal",
       "category": "法宝丹药",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "灵泉凝成的液体，可改为“玉液琼浆”“灵性玉液”",
       "exemptions": [],
       "enabled": true

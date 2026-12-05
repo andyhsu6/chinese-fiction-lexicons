@@ -943,7 +943,7 @@
       "term": "龙息",
       "match_mode": "literal",
       "category": "异界种族",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "龙吐出的吐息，可改为“龙之吐息”“龙焰”",
       "exemptions": [],
       "enabled": true

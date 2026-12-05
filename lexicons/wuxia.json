@@ -456,7 +456,7 @@
       "term": "剑招",
       "match_mode": "literal",
       "category": "招式轻功",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "剑术动作，可改为“剑式”“剑路”",
       "exemptions": [],
       "enabled": true
@@ -708,7 +708,7 @@
       "term": "师门",
       "match_mode": "literal",
       "category": "江湖门派",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "师徒传承的门户，可改为“师承门户”“本门”",
       "exemptions": [],
       "enabled": true
@@ -1313,7 +1313,7 @@
       "term": "走镖",
       "match_mode": "literal",
       "category": "江湖规矩",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "押运货物，可改为“押镖”“护镖”",
       "exemptions": [],
       "enabled": true
@@ -1349,7 +1349,7 @@
       "term": "英雄帖",
       "match_mode": "literal",
       "category": "江湖规矩",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "邀集江湖人的帖子，可改为“邀帖”“江湖请柬”",
       "exemptions": [],
       "enabled": true

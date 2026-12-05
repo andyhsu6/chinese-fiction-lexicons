@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-05T16:05:42Z",
+  "generated_at": "2026-12-05T16:09:55Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -57,7 +57,7 @@
       "lexicon_type": "domain",
       "name": "武侠词库",
       "term_count": 149,
-      "sha256": "c377423d71ef9112ed4b3d0be0c733dd963868f06fba0bb74c1006ccecdb7544"
+      "sha256": "409f9696e04b6685865fd1b42330f2bac57ec38a8322fceb07f128baa48297fc"
     },
     "lexicon:xianxia": {
       "path": "lexicons/xianxia.json",
@@ -65,7 +65,7 @@
       "lexicon_type": "domain",
       "name": "修仙/仙侠词库",
       "term_count": 168,
-      "sha256": "c36b6b2579f8707c23870cc6d1d3b94bf77f754f249996f15054cd2818975f2e"
+      "sha256": "9d892b8fb540013133c2f9fb0ec342829c068aeda1671f2da64ff7fd3b104eb0"
     },
     "lexicon:xuanhuan": {
       "path": "lexicons/xuanhuan.json",
@@ -73,7 +73,7 @@
       "lexicon_type": "domain",
       "name": "玄幻/西幻词库",
       "term_count": 148,
-      "sha256": "c1da159237bdac9e4a1762baaa62dfcfe9f0007d6e059ba3396593137cc8c2a6"
+      "sha256": "bf502f17b9607cc4aea5f9ce463c00498bfc1e5f0ac88c005437922659661ad6"
     }
   },
   "rules": {
