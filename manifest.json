@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-05T13:22:45Z",
+  "generated_at": "2026-12-05T15:14:04Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -13,11 +13,11 @@
     },
     "lexicon:historical": {
       "path": "lexicons/historical.json",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "lexicon_type": "domain",
       "name": "历史古风词库",
-      "term_count": 118,
-      "sha256": "c456265531570e2c498fc9f2471240d20d1ac1929ca1ed69de21f761864c9e81"
+      "term_count": 237,
+      "sha256": "610899d4fcf075ceac62c5efae1943d0ca132cd57c7b56ddbc2a2c6aabd98168"
     },
     "lexicon:scifi": {
       "path": "lexicons/scifi.json",
