@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-05T09:28:52Z",
+  "generated_at": "2026-12-05T13:22:45Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -34,6 +34,14 @@
       "name": "跨题材风格预警库",
       "term_count": 90,
       "sha256": "7042d68099d0855172b5e0278282b6b447ca90e57f33722e7e00934c3ecbd014"
+    },
+    "lexicon:tcm": {
+      "path": "lexicons/tcm.json",
+      "version": "1.0.0",
+      "lexicon_type": "domain",
+      "name": "中医中药词库",
+      "term_count": 3495,
+      "sha256": "8552f2494a4755f9c15681dba71c36e5e9c21dd2f9602e08faa566540d616c6e"
     },
     "lexicon:urban_modern": {
       "path": "lexicons/urban_modern.json",
@@ -73,36 +81,43 @@
       "path": "rules/historical.json",
       "version": "1.0.0",
       "name": "历史禁词规则",
-      "ref_count": 7,
-      "sha256": "efc7b39cc28b982ff5e8a9c2c0143ede6848b900abdedd69e99949fd73b5e56d"
+      "ref_count": 8,
+      "sha256": "35086d0655c4e74de49fa451c0883962784b280a915cfc110cd1425f3d4b6223"
     },
     "rule:scifi": {
       "path": "rules/scifi.json",
       "version": "1.0.0",
       "name": "科幻禁词规则",
-      "ref_count": 7,
-      "sha256": "16d78a37f1451bf5985adc2f0b102d1ca76c4a56e821c7e601a64c07f466509f"
+      "ref_count": 8,
+      "sha256": "fd7f660a9790311a299f552d85e849df6a137004354ea63a97ce37439057040e"
+    },
+    "rule:tcm": {
+      "path": "rules/tcm.json",
+      "version": "1.0.0",
+      "name": "中医中药禁词规则",
+      "ref_count": 8,
+      "sha256": "14a538df0c3be17b8d3c6044cd0eaeaf6cd54c3876cdcc5a7e1295e46d14fbdc"
     },
     "rule:urban": {
       "path": "rules/urban.json",
       "version": "1.0.0",
       "name": "都市禁词规则",
-      "ref_count": 7,
-      "sha256": "60e6ec495b404fda8d0bd8fc7d54287c4840aa47d330e5714fb26aab6930d7b3"
+      "ref_count": 8,
+      "sha256": "eefd399b12bb75103e50713934c4f0a1ee65f4d87065fbf57d1934a9a1f945ac"
     },
     "rule:wuxia": {
       "path": "rules/wuxia.json",
       "version": "1.0.0",
       "name": "武侠禁词规则",
-      "ref_count": 7,
-      "sha256": "275b12e797424ce941ada38e0642d83b4dbae5fb3e46182b4b123a89a4fe60b2"
+      "ref_count": 8,
+      "sha256": "9f4f7d933c90323ed41ded981fd779a3c395cdc569df7dc4dcde6fcc1f3fdd95"
     },
     "rule:xianxia": {
       "path": "rules/xianxia.json",
       "version": "1.0.0",
       "name": "修仙禁词规则",
-      "ref_count": 7,
-      "sha256": "b3919e8a7df258896aac13b94974c293ae9490513480c13630256c29ce32c13c"
+      "ref_count": 8,
+      "sha256": "53836089944f931d0eb6c5e65014fc6ed25142eeddee7eab93a0b91c508238eb"
     }
   },
   "common": {

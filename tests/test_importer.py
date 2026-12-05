@@ -325,7 +325,7 @@ def test_common_words_zero_overlap_and_script_purity() -> None:
 
     literal_terms: set[str] = set()
     lexicon_paths = sorted((_REPO_ROOT / "lexicons").glob("*.json"))
-    assert len(lexicon_paths) == 8
+    assert len(lexicon_paths) == 9
     for lexicon_path in lexicon_paths:
         data = json.loads(lexicon_path.read_text(encoding="utf-8"))
         for entry in data["entries"]:

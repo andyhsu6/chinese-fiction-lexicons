@@ -26,6 +26,7 @@ PRESET_RULE_KEYS = {
     "rule:historical",
     "rule:xianxia",
     "rule:scifi",
+    "rule:tcm",
 }
 
 DOMAIN_LEXICON_KEYS = {
@@ -36,6 +37,7 @@ DOMAIN_LEXICON_KEYS = {
     "lexicon:historical",
     "lexicon:scifi",
     "lexicon:gamelit",
+    "lexicon:tcm",
 }
 
 EXPECTED_BAN_MODES = {
@@ -45,6 +47,7 @@ EXPECTED_BAN_MODES = {
         "lexicon:urban_modern": "hard_ban",
         "lexicon:scifi": "hard_ban",
         "lexicon:gamelit": "hard_ban",
+        "lexicon:tcm": "warning_only",
     },
     "rule:urban": {
         "lexicon:wuxia": "hard_ban",
@@ -53,6 +56,7 @@ EXPECTED_BAN_MODES = {
         "lexicon:scifi": "hard_ban",
         "lexicon:gamelit": "warning_only",
         "lexicon:historical": "warning_only",
+        "lexicon:tcm": "warning_only",
     },
     "rule:historical": {
         "lexicon:urban_modern": "hard_ban",
@@ -61,12 +65,14 @@ EXPECTED_BAN_MODES = {
         "lexicon:xuanhuan": "hard_ban",
         "lexicon:gamelit": "hard_ban",
         "lexicon:wuxia": "warning_only",
+        "lexicon:tcm": "warning_only",
     },
     "rule:xianxia": {
         "lexicon:urban_modern": "hard_ban",
         "lexicon:scifi": "hard_ban",
         "lexicon:xuanhuan": "hard_ban",
         "lexicon:gamelit": "hard_ban",
+        "lexicon:tcm": "warning_only",
     },
     "rule:scifi": {
         "lexicon:xianxia": "hard_ban",
@@ -74,6 +80,14 @@ EXPECTED_BAN_MODES = {
         "lexicon:wuxia": "hard_ban",
         "lexicon:historical": "hard_ban",
         "lexicon:gamelit": "warning_only",
+        "lexicon:tcm": "warning_only",
+    },
+    "rule:tcm": {
+        "lexicon:xianxia": "hard_ban",
+        "lexicon:xuanhuan": "hard_ban",
+        "lexicon:scifi": "hard_ban",
+        "lexicon:gamelit": "hard_ban",
+        "lexicon:wuxia": "warning_only",
     },
 }
 
@@ -83,6 +97,7 @@ EXPECTED_ALLOW_REFS = {
     "rule:historical": {"lexicon:historical"},
     "rule:xianxia": {"lexicon:xianxia", "lexicon:wuxia", "lexicon:historical"},
     "rule:scifi": {"lexicon:scifi", "lexicon:urban_modern"},
+    "rule:tcm": {"lexicon:tcm", "lexicon:historical", "lexicon:urban_modern"},
 }
 
 
