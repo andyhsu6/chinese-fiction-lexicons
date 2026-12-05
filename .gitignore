@@ -4,7 +4,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .agent-work/
+build/
 dist/
 *.egg-info/
 common/*.pdf
 docs/
+/AGENTS.md
