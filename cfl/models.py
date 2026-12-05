@@ -91,7 +91,15 @@ class BanRule:
 
 @dataclass
 class MatchHit:
-    """One term occurrence found while scanning text."""
+    """One term occurrence span found while scanning a single text.
+
+    Each matched span produces its own ``MatchHit`` entry (with its own
+    ``start``/``end`` and ``matched_text``). ``occurrences`` records the total
+    number of occurrences of ``(term, match_mode)`` within that single scanned
+    document/chapter for contextual display only. Downstream multi-chapter
+    aggregators MUST count ``MatchHit`` items (+1 per hit) and MUST NOT sum
+    ``hit.occurrences`` across hits (which would square single-document counts).
+    """
 
     term: str
     matched_text: str
@@ -124,7 +132,13 @@ class ScriptHit:
 
 @dataclass
 class ScanReport:
-    """Aggregate result of scanning a document."""
+    """Result of scanning a single document.
+
+    ``hits`` (hard-ban channel) and ``warnings`` (warning channel) are both
+    span-expanded lists: every matched occurrence yields one :class:`MatchHit`.
+    ``has_hard_issues`` is ``bool(hits or script_hits)``; warnings alone keep
+    ``has_hard_issues`` as ``False``.
+    """
 
     label: str = ""
     genre: str = ""

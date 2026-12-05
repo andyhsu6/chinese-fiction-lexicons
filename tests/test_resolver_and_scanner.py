@@ -837,3 +837,16 @@ def test_scan_directory_is_sorted_and_deterministic(
     assert [report.label for report in reports] == ["a.txt", "b.txt"]
     assert [hit.term for hit in reports[0].hits] == ["甲", "甲"]
     assert [hit.term for hit in reports[1].hits] == ["甲"]
+
+
+def test_match_hit_occurrences_is_per_document_not_summable(
+    tmp_path: Path,
+) -> None:
+    scanner = _single_lexicon_scanner(tmp_path, [{"term": "甲"}])
+    report = scanner.scan_text("前甲中甲后甲")
+
+    assert len(report.hits) == 3
+    assert all(hit.occurrences == 3 for hit in report.hits)
+    spans = [(hit.start, hit.end) for hit in report.hits]
+    assert len(set(spans)) == 3
+    assert spans == [(1, 2), (3, 4), (5, 6)]
