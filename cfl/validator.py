@@ -239,6 +239,7 @@ def _validate_lexicon_file(
     errors: list[str],
     lexicon_types: dict[str, str],
     overlap_terms: dict[str, dict[str, set[str]]],
+    all_lexicon_literals: dict[str, set[str]],
 ) -> None:
     data = _load_json_object(path, errors)
     if data is None:
@@ -261,6 +262,19 @@ def _validate_lexicon_file(
     entries = data.get("entries")
     if not isinstance(entries, list):
         return
+
+    owner = key if key_valid else str(path)
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        term = entry.get("term")
+        if not isinstance(term, str) or not term or term != term.strip():
+            continue
+        if entry.get("match_mode", "literal") != "literal":
+            continue
+        normalized = normalize_text_1to1(term)
+        all_lexicon_literals.setdefault(normalized, set()).add(owner)
+
     if lex_type != "domain" or not key_valid:
         return
 
@@ -644,13 +658,18 @@ def validate_repository(root_dir: Path) -> tuple[list[str], list[str]]:
 
     lexicon_types: dict[str, str] = {}
     overlap_terms: dict[str, dict[str, set[str]]] = {}
+    all_lexicon_literals: dict[str, set[str]] = {}
     seen_rule_keys: set[str] = set()
 
     lexicon_dir = root / "lexicons"
     if lexicon_dir.is_dir():
         for path in sorted(lexicon_dir.glob("*.json")):
             _validate_lexicon_file(
-                path, errors, lexicon_types, overlap_terms
+                path,
+                errors,
+                lexicon_types,
+                overlap_terms,
+                all_lexicon_literals,
             )
 
     rule_dir = root / "rules"
@@ -718,5 +737,23 @@ def validate_repository(root_dir: Path) -> tuple[list[str], list[str]]:
                     text, source=str(common_words_path)
                 )
             )
+            collisions: dict[str, str] = {}
+            for line in text.splitlines():
+                word = line.strip()
+                if not word or word.startswith("#"):
+                    continue
+                normalized = normalize_text_1to1(word)
+                if (
+                    normalized in all_lexicon_literals
+                    and normalized not in collisions
+                ):
+                    collisions[normalized] = word
+            for normalized in sorted(collisions):
+                word = collisions[normalized]
+                errors.append(
+                    f"{common_words_path}: common word {word!r} overlaps "
+                    "with lexicon literal entry in "
+                    f"{', '.join(sorted(all_lexicon_literals[normalized]))}"
+                )
 
     return errors, warnings

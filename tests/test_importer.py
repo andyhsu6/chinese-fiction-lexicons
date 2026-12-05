@@ -8,6 +8,7 @@ binary blobs.
 from __future__ import annotations
 
 import json
+import re
 import struct
 import subprocess
 import sys
@@ -15,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from cfl.ac_automaton import normalize_text_1to1
 from cfl.importer import (
     commit_import_to_lexicon,
     load_common_words,
@@ -27,6 +29,7 @@ from cfl.importer import (
 )
 from cfl.models import ImportPreviewItem
 from cfl.resolver import load_lexicon_file
+from cfl.script_purity import check_script_purity
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _SCEL_MAGIC = b"\x40\x15\x00\x00"
@@ -298,11 +301,53 @@ def test_parse_json_terms_rejects_unsupported(bad: str) -> None:
 def test_common_words_file_header_and_size() -> None:
     path = _REPO_ROOT / "common" / "common_words_zh.txt"
     first_line = path.read_text(encoding="utf-8").splitlines()[0]
-    assert first_line.startswith("# version: ")
+    assert first_line == "# version: 1.1.0"
     words = load_common_words()
-    assert len(words) >= 400
+    assert 3000 <= len(words) <= 5000
     assert "时候" in words
     assert "朋友" in words
+
+
+def test_common_words_zero_overlap_and_script_purity() -> None:
+    path = _REPO_ROOT / "common" / "common_words_zh.txt"
+    words = [
+        line
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+
+    for line in words:
+        assert line == line.strip()
+        assert re.fullmatch(r"[\u4e00-\u9fff]{2,4}", line), line
+
+    assert len({normalize_text_1to1(w) for w in words}) == len(words)
+    assert check_script_purity("\n".join(words), mode="zh-Hans") == []
+
+    literal_terms: set[str] = set()
+    lexicon_paths = sorted((_REPO_ROOT / "lexicons").glob("*.json"))
+    assert len(lexicon_paths) == 8
+    for lexicon_path in lexicon_paths:
+        data = json.loads(lexicon_path.read_text(encoding="utf-8"))
+        for entry in data["entries"]:
+            if entry.get("match_mode", "literal") != "literal":
+                continue
+            literal_terms.add(normalize_text_1to1(entry["term"]))
+
+    assert {normalize_text_1to1(w) for w in words}.isdisjoint(literal_terms)
+
+    forbidden_markers = {
+        "手机",
+        "电话",
+        "地铁",
+        "自行车",
+        "高铁",
+        "总裁",
+        "客栈",
+        "师兄",
+        "丹药",
+        "副本",
+    }
+    assert forbidden_markers.isdisjoint(words)
 
 
 # ---------------------------------------------------------------------------

@@ -242,6 +242,41 @@ def test_warning_lexicon_reference_rejected(tmp_path: Path) -> None:
     assert has_error(errors, "must be a domain lexicon", "lexicon:warn")
 
 
+def test_common_words_overlap_with_lexicon_rejected(tmp_path: Path) -> None:
+    root = make_repo(
+        tmp_path,
+        common_words="# version: 1.0.0\n基础词\n",
+    )
+    errors, _ = validate_repository(root)
+    assert has_error(errors, "基础词", "overlap")
+    assert has_error(errors, "基础词", "lexicon:base")
+
+    warning_entries = [
+        {
+            "term": "测试预警词",
+            "match_mode": "literal",
+            "min_occurrences": 1,
+            "enabled": True,
+        }
+    ]
+    lexicons = {
+        "base": valid_lexicon(),
+        "warn": valid_lexicon(
+            key="lexicon:warn",
+            lexicon_type="warning",
+            entries=warning_entries,
+        ),
+    }
+    warning_root = make_repo(
+        tmp_path / "warning",
+        lexicons=lexicons,
+        common_words="# version: 1.0.0\n测试预警词\n",
+    )
+    warning_errors, _ = validate_repository(warning_root)
+    assert has_error(warning_errors, "测试预警词", "overlap")
+    assert has_error(warning_errors, "测试预警词", "lexicon:warn")
+
+
 def test_level_field_on_domain_entry_rejected(tmp_path: Path) -> None:
     entries = [
         {
@@ -469,7 +504,7 @@ def test_real_manifest_common_assets() -> None:
     words = common["common_words_zh"]
     assert words["path"] == "common/common_words_zh.txt"
     assert words["version"] == version
-    assert words["version"] == "1.0.0"
+    assert words["version"] == "1.1.0"
     assert words["word_count"] == word_count
     assert HEX64.match(words["sha256"])
     assert words["sha256"] == sha256_file(words_path)
