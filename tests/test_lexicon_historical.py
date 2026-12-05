@@ -160,6 +160,27 @@ REQUIRED_TERMS = {
     "亥时",
     "一炷香",
     "半柱香",
+    # 2026-12 扩充：取自《清史稿》职官/刑法/选举志、《宋史》职官志、
+    # 《新唐书》百官志、《汉书》百官公卿表，逐条语料佐证后收录。
+    "都察院",
+    "布政使",
+    "按察使",
+    "军机大臣",
+    "昭仪",
+    "婕妤",
+    "亲王",
+    "贝勒",
+    "顶戴",
+    "朝珠",
+    "宝钞",
+    "漕运",
+    "八旗",
+    "提督",
+    "廷尉",
+    "三法司",
+    "贡院",
+    "进士",
+    "祭酒",
 }
 
 
@@ -202,7 +223,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:historical"
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.1.0"
     assert pack.name == "历史古风词库"
     assert pack.description
 
@@ -218,9 +239,9 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert 90 <= len(entries) <= 120
-    # The Task 8 spec floor is 75; the curated pack is intentionally denser.
-    assert len(entries) >= 75
+    # Only a quality floor is asserted; the curated pack keeps growing and the
+    # exact count is not part of the contract.
+    assert len(entries) >= 200
 
     normalized: list[str] = []
     for entry in entries:
