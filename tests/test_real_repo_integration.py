@@ -1,0 +1,384 @@
+"""End-to-end integration tests against the real repository data.
+
+Unlike ``test_resolver_and_scanner.py`` (which builds synthetic fixtures under
+``tmp_path``), this module loads the shipped ``lexicons/`` and ``rules/``
+directories through :meth:`LexiconRegistry.from_dirs` and verifies the full
+load -> resolve -> compile -> scan pipeline.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+from cfl.models import BanRef
+from cfl.resolver import LexiconRegistry, resolve_rules
+from cfl.scanner import CompiledScanner
+from cfl.script_purity import load_script_purity_maps
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+PRESET_RULE_KEYS = {
+    "rule:wuxia",
+    "rule:urban",
+    "rule:historical",
+    "rule:xianxia",
+    "rule:scifi",
+}
+
+DOMAIN_LEXICON_KEYS = {
+    "lexicon:wuxia",
+    "lexicon:xianxia",
+    "lexicon:xuanhuan",
+    "lexicon:urban_modern",
+    "lexicon:historical",
+    "lexicon:scifi",
+    "lexicon:gamelit",
+}
+
+EXPECTED_BAN_MODES = {
+    "rule:wuxia": {
+        "lexicon:xianxia": "hard_ban",
+        "lexicon:xuanhuan": "hard_ban",
+        "lexicon:urban_modern": "hard_ban",
+        "lexicon:scifi": "hard_ban",
+        "lexicon:gamelit": "hard_ban",
+    },
+    "rule:urban": {
+        "lexicon:wuxia": "hard_ban",
+        "lexicon:xianxia": "hard_ban",
+        "lexicon:xuanhuan": "hard_ban",
+        "lexicon:scifi": "hard_ban",
+        "lexicon:gamelit": "warning_only",
+        "lexicon:historical": "warning_only",
+    },
+    "rule:historical": {
+        "lexicon:urban_modern": "hard_ban",
+        "lexicon:scifi": "hard_ban",
+        "lexicon:xianxia": "hard_ban",
+        "lexicon:xuanhuan": "hard_ban",
+        "lexicon:gamelit": "hard_ban",
+        "lexicon:wuxia": "warning_only",
+    },
+    "rule:xianxia": {
+        "lexicon:urban_modern": "hard_ban",
+        "lexicon:scifi": "hard_ban",
+        "lexicon:xuanhuan": "hard_ban",
+        "lexicon:gamelit": "hard_ban",
+    },
+    "rule:scifi": {
+        "lexicon:xianxia": "hard_ban",
+        "lexicon:xuanhuan": "hard_ban",
+        "lexicon:wuxia": "hard_ban",
+        "lexicon:historical": "hard_ban",
+        "lexicon:gamelit": "warning_only",
+    },
+}
+
+EXPECTED_ALLOW_REFS = {
+    "rule:wuxia": {"lexicon:wuxia", "lexicon:historical"},
+    "rule:urban": {"lexicon:urban_modern"},
+    "rule:historical": {"lexicon:historical"},
+    "rule:xianxia": {"lexicon:xianxia", "lexicon:wuxia", "lexicon:historical"},
+    "rule:scifi": {"lexicon:scifi", "lexicon:urban_modern"},
+}
+
+
+@pytest.fixture(scope="module")
+def registry() -> LexiconRegistry:
+    return LexiconRegistry.from_dirs(REPO_ROOT)
+
+
+@pytest.fixture(scope="module")
+def script_maps():
+    return load_script_purity_maps()
+
+
+def _compile(
+    registry: LexiconRegistry,
+    script_maps,
+    genre: str,
+    *,
+    script_mode: str = "zh-Hans",
+    **resolve_kwargs,
+):
+    plan = resolve_rules(registry, genre=genre, **resolve_kwargs)
+    scanner = CompiledScanner.from_plan(
+        plan, script_mode=script_mode, script_maps=script_maps
+    )
+    return plan, scanner
+
+
+# ---------------------------------------------------------------------------
+# Discovery and reference integrity
+# ---------------------------------------------------------------------------
+
+
+def test_real_repo_discovers_all_presets_and_references(
+    registry: LexiconRegistry,
+) -> None:
+    assert set(registry.rules) == PRESET_RULE_KEYS
+    assert set(registry.lexicons) == DOMAIN_LEXICON_KEYS | {
+        "lexicon:style_warnings"
+    }
+    assert (
+        registry.lexicons["lexicon:style_warnings"].lexicon_type == "warning"
+    )
+    for key in DOMAIN_LEXICON_KEYS:
+        assert registry.lexicons[key].lexicon_type == "domain"
+
+    for rule_key, rule in registry.rules.items():
+        assert rule.schema_version == "1.0"
+        assert rule.version == "1.0.0"
+        assert rule.match_genres
+        assert rule.rule_key == rule_key
+
+        actual_ban_modes = {
+            ref.lexicon_key: ref.mode for ref in rule.ban_refs
+        }
+        assert actual_ban_modes == EXPECTED_BAN_MODES[rule_key]
+        for lexicon_key, mode in actual_ban_modes.items():
+            pack = registry.lexicons[lexicon_key]
+            assert pack.lexicon_type == "domain"
+            assert mode in {"hard_ban", "warning_only"}
+
+        assert set(rule.allow_refs) == EXPECTED_ALLOW_REFS[rule_key]
+        for lexicon_key in rule.allow_refs:
+            assert registry.lexicons[lexicon_key].lexicon_type == "domain"
+
+        for pattern in rule.scale_patterns:
+            re.compile(pattern.term)
+            assert pattern.term
+
+        for entry in rule.extra_terms:
+            assert entry.term
+
+
+# ---------------------------------------------------------------------------
+# Single-genre cross-genre scanning
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    (
+        "genre",
+        "text",
+        "expected_rule",
+        "expected_hard_terms",
+        "absent_from_hits",
+        "expected_warning_terms",
+    ),
+    [
+        (
+            "武侠",
+            "他灵气涌动，掏出手机，看到系统，望向星舰。",
+            "rule:wuxia",
+            {"灵气", "手机", "系统", "星舰"},
+            set(),
+            set(),
+        ),
+        (
+            "都市",
+            "他灵气涌动，驾驶星舰，掏出手机。",
+            "rule:urban",
+            {"灵气", "星舰"},
+            {"手机"},
+            set(),
+        ),
+        (
+            "历史",
+            "他掏出手机，感知灵气，运转内力。",
+            "rule:historical",
+            {"手机", "灵气"},
+            set(),
+            {"内力"},
+        ),
+        (
+            "修仙",
+            "他掏出手机，驾驶星舰，修炼灵气与内力。",
+            "rule:xianxia",
+            {"手机", "星舰"},
+            {"灵气", "内力"},
+            set(),
+        ),
+        (
+            "科幻",
+            "星舰上的灵气与内力交织，他掏出手机。",
+            "rule:scifi",
+            {"灵气", "内力"},
+            {"星舰", "手机"},
+            set(),
+        ),
+    ],
+)
+def test_single_genre_cross_genre_hits(
+    registry: LexiconRegistry,
+    script_maps,
+    genre: str,
+    text: str,
+    expected_rule: str,
+    expected_hard_terms: set[str],
+    absent_from_hits: set[str],
+    expected_warning_terms: set[str],
+) -> None:
+    plan, scanner = _compile(registry, script_maps, genre)
+    assert plan.applied_rules == (expected_rule,)
+
+    report = scanner.scan_text(text)
+    hit_terms = {hit.term for hit in report.hits}
+    assert expected_hard_terms <= hit_terms
+    assert not (absent_from_hits & hit_terms)
+    assert all(hit.channel == "hard_ban" for hit in report.hits)
+
+    warning_terms = {hit.term for hit in report.warnings}
+    assert expected_warning_terms <= warning_terms
+
+
+def test_wuxia_idiom_exemption(registry: LexiconRegistry, script_maps) -> None:
+    _, scanner = _compile(registry, script_maps, "武侠")
+    report = scanner.scan_text("他笑道：八仙过海各显神通。众人都懂。")
+
+    assert report.hits == []
+    assert all("神通" not in hit.matched_text for hit in report.hits)
+
+
+def test_wuxia_scale_pattern_triggers(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    _, scanner = _compile(registry, script_maps, "武侠")
+    report = scanner.scan_text("他一剑开山，震碎百丈巨石。")
+
+    matches = [
+        hit
+        for hit in report.hits
+        if hit.matched_text == "一剑开山"
+        and hit.match_mode == "regex"
+        and hit.category == "武侠战力尺度膨胀"
+        and "rule:wuxia" in hit.sources
+    ]
+    assert len(matches) == 1
+
+
+def test_style_warnings_use_warning_channel(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    _, scanner = _compile(registry, script_maps, "武侠")
+    report = scanner.scan_text("他淡淡道。她又淡淡道。第三人淡淡道。")
+
+    style_hits = [
+        hit for hit in report.warnings if hit.channel == "style_warning"
+    ]
+    assert any(hit.term == "淡淡道" for hit in style_hits)
+    assert all(hit.channel == "style_warning" for hit in style_hits)
+    assert all(hit.term != "淡淡道" for hit in report.hits)
+
+
+# ---------------------------------------------------------------------------
+# Compound genre: 都市修仙
+# ---------------------------------------------------------------------------
+
+
+def test_compound_genre_allows_both_and_keeps_scifi_banned(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    plan, scanner = _compile(registry, script_maps, "都市修仙")
+
+    assert set(plan.applied_rules) == {"rule:urban", "rule:xianxia"}
+    assert "lexicon:urban_modern" in plan.allowed_lexicon_keys
+    assert "lexicon:xianxia" in plan.allowed_lexicon_keys
+
+    allowed_report = scanner.scan_text(
+        "他拿着手机，坐着高铁，查看KPI报表；"
+        "灵气涌入丹田，他开始筑基，祭出法宝。"
+    )
+    assert allowed_report.hits == []
+
+    banned_report = scanner.scan_text("星舰启动跃迁引擎，穿过虫洞。")
+    banned_terms = {hit.term for hit in banned_report.hits}
+    assert {"星舰", "跃迁引擎", "虫洞"} <= banned_terms
+
+
+# ---------------------------------------------------------------------------
+# Pure Traditional (zh-Hant) end-to-end
+# ---------------------------------------------------------------------------
+
+
+TRADITIONAL_CHAPTER = (
+    "靈氣，築基。系統。發動。復甦。手錶，電視臺。"
+    "遊戲追蹤，乾坤袋。眾人各顯神通。他一劍開山，震碎百丈巨石。"
+)
+
+EXPECTED_TRADITIONAL_SPANS = {
+    "靈氣",
+    "築基",
+    "系統",
+    "手錶",
+    "電視臺",
+    "遊戲追蹤",
+    "乾坤袋",
+    "一劍開山",
+}
+
+
+def test_pure_traditional_chapter_end_to_end(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    _, scanner = _compile(registry, script_maps, "武侠", script_mode="zh-Hant")
+    report = scanner.scan_text(TRADITIONAL_CHAPTER, label="chapter")
+
+    assert report.script_hits == []
+    assert {hit.matched_text for hit in report.hits} == (
+        EXPECTED_TRADITIONAL_SPANS
+    )
+    assert all(hit.channel == "hard_ban" for hit in report.hits)
+
+
+def test_traditional_mixed_simplified_script_hits(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    _, scanner = _compile(registry, script_maps, "武侠", script_mode="zh-Hant")
+    report = scanner.scan_text("他发，当，团。")
+
+    assert [
+        (hit.char, hit.suggested) for hit in report.script_hits
+    ] == [("发", "發/髮"), ("当", "當/噹"), ("团", "團/糰")]
+    assert all(hit.mode == "zh-Hant" for hit in report.script_hits)
+
+
+# ---------------------------------------------------------------------------
+# Safety and override behaviour
+# ---------------------------------------------------------------------------
+
+
+def test_empty_genre_is_safe(registry: LexiconRegistry, script_maps) -> None:
+    plan, scanner = _compile(registry, script_maps, "")
+    assert plan.applied_rules == ()
+
+    report = scanner.scan_text("灵气 筑基 手机 星舰")
+    assert report.applied_rules == ()
+    assert report.hits == []
+
+
+def test_disabled_and_downgraded_ban_ref(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    plan, scanner = _compile(
+        registry,
+        script_maps,
+        "武侠",
+        disabled_ban_refs=["lexicon:xianxia"],
+        extra_ban_refs=[BanRef("lexicon:xianxia", "warning_only")],
+    )
+    assert plan.effective_ban_refs["lexicon:xianxia"] == "warning_only"
+
+    report = scanner.scan_text("灵气涌动，筑基成功。")
+    assert all(hit.term not in {"灵气", "筑基"} for hit in report.hits)
+
+    downgraded = {
+        hit.term: hit.channel
+        for hit in report.warnings
+        if hit.term in {"灵气", "筑基"}
+    }
+    assert downgraded == {"灵气": "warning_only", "筑基": "warning_only"}
