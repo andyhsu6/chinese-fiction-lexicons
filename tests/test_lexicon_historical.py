@@ -306,6 +306,10 @@ def test_positive_detection(scanner: CompiledScanner) -> None:
         # Plain everyday routine.
         "他早上挤地铁上班，中午在食堂吃了碗面，下午开了两个会，"
         "晚上回家辅导孩子写作业。",
+        # Modern furniture and idiom senses of 太师/八旗, covered by pack-level
+        # exemptions.
+        "爷爷躺在堂屋的太师椅上摇着蒲扇，说当年厂里分房的事。"
+        "别摆你那八旗子弟的谱，都什么年代了，谁还吃这一套。",
     ],
 )
 def test_zero_false_positives_on_non_historical_text(

@@ -10,7 +10,9 @@
     "菜鸟驿站",
     "高考状元",
     "行行出状元",
-    "社区书院"
+    "社区书院",
+    "太师椅",
+    "八旗子弟"
   ],
   "entries": [
     {
@@ -225,7 +227,7 @@
       "match_mode": "literal",
       "category": "官制朝堂",
       "min_occurrences": 1,
-      "note": "古代郡级长官，可改为“郡守长”“地方主官”等泛称",
+      "note": "一郡长官，可改为“郡长官”“地方长官”",
       "exemptions": [],
       "enabled": true
     },
@@ -288,7 +290,7 @@
       "match_mode": "literal",
       "category": "官制朝堂",
       "min_occurrences": 1,
-      "note": "掌户籍钱粮的官署，可改为“户籍钱粮司”“度支司”",
+      "note": "掌户籍钱粮的官署，可改为“户籍司”“度支司”",
       "exemptions": [],
       "enabled": true
     },
@@ -378,7 +380,7 @@
       "match_mode": "literal",
       "category": "官制朝堂",
       "min_occurrences": 1,
-      "note": "宰相衔，可改为“宰相”“平章政事”",
+      "note": "宰相衔，可改为“执政大臣”“中枢要员”",
       "exemptions": [],
       "enabled": true
     },
@@ -450,7 +452,7 @@
       "match_mode": "literal",
       "category": "官制朝堂",
       "min_occurrences": 1,
-      "note": "掌宗室族籍的官署，可改为“宗室司”“玉牒司”",
+      "note": "掌宗室族籍的官署，可改为“宗室司”“族籍司”",
       "exemptions": [],
       "enabled": true
     },
@@ -522,7 +524,7 @@
       "match_mode": "literal",
       "category": "官制朝堂",
       "min_occurrences": 1,
-      "note": "一县长官，可改为“县官”“县令”“县丞”",
+      "note": "一县长官，可改为“地方主官”“县主官”",
       "exemptions": [],
       "enabled": true
     },
@@ -621,7 +623,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "古代后妃自称，可改为“我”“哀家”等泛称",
+      "note": "古代后妃自称，可改为“我”“本妃”",
       "exemptions": [],
       "enabled": true
     },
@@ -702,7 +704,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "古代帝王祭告天地大典，可改为“祭天大典”“登封告天”等说法",
+      "note": "帝王祭天地的典礼，可改为“告成之典”“封拜大典”",
       "exemptions": [],
       "enabled": true
     },
@@ -846,7 +848,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "妃嫔位号，可改为“妃位”“贵妃”",
+      "note": "妃嫔位号，可改为“妃位”“侧妃”",
       "exemptions": [],
       "enabled": true
     },
@@ -855,7 +857,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "妃嫔位号，可改为“妃位”“贵妃”",
+      "note": "妃嫔位号，可改为“妃位”“侧妃”",
       "exemptions": [],
       "enabled": true
     },
@@ -864,7 +866,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "妃嫔位号，可改为“妃位”“贵妃”",
+      "note": "妃嫔位号，可改为“妃位”“侧妃”",
       "exemptions": [],
       "enabled": true
     },
@@ -873,7 +875,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "妃嫔位号，可改为“妃位”“贵妃”",
+      "note": "妃嫔位号，可改为“妃位”“侧妃”",
       "exemptions": [],
       "enabled": true
     },
@@ -963,7 +965,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "三少之一，可改为“辅政大臣”“少傅”",
+      "note": "三少之一，可改为“辅政大臣”“勋衔”",
       "exemptions": [],
       "enabled": true
     },
@@ -972,7 +974,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "三少之一，可改为“辅政大臣”“少师”",
+      "note": "三少之一，可改为“辅政大臣”“勋衔”",
       "exemptions": [],
       "enabled": true
     },
@@ -981,7 +983,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "三少之一，可改为“辅政大臣”“少师”",
+      "note": "三少之一，可改为“辅政大臣”“勋衔”",
       "exemptions": [],
       "enabled": true
     },
@@ -1062,7 +1064,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "皇族谱牒，可改为“皇族谱牒”“宗谱”",
+      "note": "皇族谱牒，可改为“宗室谱册”“族谱”",
       "exemptions": [],
       "enabled": true
     },
@@ -1080,7 +1082,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "郊外祭天典礼，可改为“祭天”“郊祭”",
+      "note": "郊外祭天典礼，可改为“郊野大典”“国之大典”",
       "exemptions": [],
       "enabled": true
     },
@@ -1089,7 +1091,7 @@
       "match_mode": "literal",
       "category": "礼法称谓",
       "min_occurrences": 1,
-      "note": "册封文书，可改为“册封诏书”“册命文书”",
+      "note": "册封文书，可改为“封授文书”“封拜诏令”",
       "exemptions": [],
       "enabled": true
     },
@@ -1192,7 +1194,7 @@
       "match_mode": "literal",
       "category": "古代器物",
       "min_occurrences": 1,
-      "note": "古代调兵凭证，可改为“兵符”“调兵令牌”等虚构器物",
+      "note": "古代调兵凭证，可改为“调兵令牌”“军令信物”",
       "exemptions": [],
       "enabled": true
     },
@@ -1390,7 +1392,7 @@
       "match_mode": "literal",
       "category": "古代器物",
       "min_occurrences": 1,
-      "note": "官印与系带，可改为“印信”“官印绶带”",
+      "note": "官印与系带，可改为“印信”“绶带”",
       "exemptions": [],
       "enabled": true
     },
@@ -1462,7 +1464,7 @@
       "match_mode": "literal",
       "category": "货币历法",
       "min_occurrences": 1,
-      "note": "古代官方铸造的银两，可改为“公帑”“官署银两”等中性说法",
+      "note": "官府银两，可改为“官署银锭”“公帑”",
       "exemptions": [],
       "enabled": true
     },
@@ -1723,7 +1725,7 @@
       "match_mode": "literal",
       "category": "军制刑律",
       "min_occurrences": 1,
-      "note": "中级武官，可改为“参将官”“副将”",
+      "note": "中级武官，可改为“营将”“中级将官”",
       "exemptions": [],
       "enabled": true
     },
@@ -1795,7 +1797,7 @@
       "match_mode": "literal",
       "category": "军制刑律",
       "min_occurrences": 1,
-      "note": "掌火器的京营，可改为“火器营”“神机军”",
+      "note": "掌火器的京营，可改为“火炮营”“枪炮营”",
       "exemptions": [],
       "enabled": true
     },
@@ -1858,7 +1860,7 @@
       "match_mode": "literal",
       "category": "军制刑律",
       "min_occurrences": 1,
-      "note": "斩首示众，可改为“斩首示众”“枭示”",
+      "note": "处决后悬首示众，可改为“处决示众”",
       "exemptions": [],
       "enabled": true
     },
@@ -1885,7 +1887,7 @@
       "match_mode": "literal",
       "category": "军制刑律",
       "min_occurrences": 1,
-      "note": "戴枷示众，可改为“戴枷示众”“枷示”",
+      "note": "戴枷示众，可改为“枷示”“当众受枷”",
       "exemptions": [],
       "enabled": true
     },
@@ -2046,7 +2048,7 @@
       "match_mode": "literal",
       "category": "科举文教",
       "min_occurrences": 1,
-      "note": "会试中式者，可改为“会试中式”“贡生”",
+      "note": "会试中式者，可改为“贡举及第”“中选贡生”",
       "exemptions": [],
       "enabled": true
     },
@@ -2082,7 +2084,7 @@
       "match_mode": "literal",
       "category": "科举文教",
       "min_occurrences": 1,
-      "note": "乡试第一名，可改为“乡试榜首”“省元”",
+      "note": "乡试第一名，可改为“省试榜首”“地方榜首”",
       "exemptions": [],
       "enabled": true
     },
@@ -2091,7 +2093,7 @@
       "match_mode": "literal",
       "category": "科举文教",
       "min_occurrences": 1,
-      "note": "会试第一名，可改为“会试榜首”“贡元”",
+      "note": "会试第一名，可改为“贡举榜首”“京城试榜首”",
       "exemptions": [],
       "enabled": true
     },
@@ -2100,7 +2102,7 @@
       "match_mode": "literal",
       "category": "科举文教",
       "min_occurrences": 1,
-      "note": "一省教育长官，可改为“教政长官”“提学”",
+      "note": "一省教育长官，可改为“教政长官”“学务主官”",
       "exemptions": [],
       "enabled": true
     },
@@ -2109,7 +2111,7 @@
       "match_mode": "literal",
       "category": "科举文教",
       "min_occurrences": 1,
-      "note": "掌学政的官员，可改为“教政官”“学政”",
+      "note": "掌一省学务的官员，可改为“教政官”“学务官”",
       "exemptions": [],
       "enabled": true
     },
@@ -2118,7 +2120,7 @@
       "match_mode": "literal",
       "category": "科举文教",
       "min_occurrences": 1,
-      "note": "国子监长官，可改为“学监”“国子监长官”",
+      "note": "国子监长官，可改为“学监”“监学之长”",
       "exemptions": [],
       "enabled": true
     },
