@@ -9,8 +9,9 @@
 ## 架构概览
 
 - `cfl/`：零运行时依赖纯 Python 核心包（`models`, `ac_automaton`, `script_purity`, `resolver`, `scanner`, `importer`, `validator`, `manifest`）。
-- `lexicons/`：7 个中性题材词库（`lexicon_type = "domain"`，严禁词条级 `level`）+ 1 个跨题材风格预警库（`lexicon_type = "warning"`）。
-- `rules/`：5 套预设题材禁词规则，支持直接新增 `.json` 动态发现。
+- `lexicons/`：8 个中性题材词库（`lexicon_type = "domain"`，严禁词条级 `level`）+ 1 个跨题材风格预警库（`lexicon_type = "warning"`）。
+  - 其中 `lexicons/tcm.json` 以搜狗「中医中药大全」词库为底本清洗导入，并补充少量基础术语；保留传统中药、方剂、针灸经络、证候病机、诊法脉象、医理治法与医籍医史词条，剔除现代医学、西药、细胞/基因/手术/检查等现代词与句式残片。
+- `rules/`：6 套预设题材禁词规则，支持直接新增 `.json` 动态发现。
 - `common/`：`script_purity.json`、跨题材高频通用词抑制表 `common_words_zh.txt` 及简繁构建源数据。
 - `tools/`：本地命令行工具（`check_text.py`, `import_ime.py`, `validate.py`, `build_manifest.py`, `build_script_purity.py`, `enrich_notes.py`）。
 
