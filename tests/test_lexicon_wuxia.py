@@ -55,7 +55,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:wuxia"
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.1.0"
     assert pack.name == "武侠词库"
     assert pack.description
 
@@ -71,7 +71,8 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert 90 <= len(entries) <= 120
+    # Only a quality floor is asserted; the curated pack keeps growing.
+    assert len(entries) >= 140
 
     normalized: list[str] = []
     for entry in entries:
@@ -79,7 +80,8 @@ def test_entry_quality(pack) -> None:
         assert entry.term == entry.term.strip()
         assert entry.match_mode == "literal"
         assert entry.category in ALLOWED_CATEGORIES
-        assert entry.min_occurrences == 1
+        # Weak-signal entries may require 2+ occurrences to suppress casual mentions.
+        assert entry.min_occurrences in (1, 2)
         assert entry.note and entry.note.strip()
         assert entry.enabled is True
         normalized.append(normalize_text_1to1(entry.term))
