@@ -1,0 +1,321 @@
+"""Validation tests for the curated urban-modern domain lexicon.
+
+The lexicon ships as real repo data under ``lexicons/urban_modern.json``; these
+tests load it through the production loader and exercise the compiled scanner
+against it.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from cfl.ac_automaton import normalize_text_1to1
+from cfl.resolver import LexiconRegistry, load_lexicon_file, resolve_rules
+from cfl.scanner import CompiledScanner
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+LEXICON_PATH = REPO_ROOT / "lexicons" / "urban_modern.json"
+WUXIA_PATH = REPO_ROOT / "lexicons" / "wuxia.json"
+XIANXIA_PATH = REPO_ROOT / "lexicons" / "xianxia.json"
+XUANHUAN_PATH = REPO_ROOT / "lexicons" / "xuanhuan.json"
+
+ALLOWED_CATEGORIES = {
+    "电子通讯",
+    "职场金融",
+    "现代交通",
+    "生活器具",
+    "现代医疗教育",
+    "现代娱乐媒介",
+}
+
+REQUIRED_TERMS = {
+    "KPI",
+    "PPT",
+    "5G",
+    "996",
+    "WiFi",
+    "APP",
+    "CEO",
+    "GPS",
+    "SUV",
+    "CPU",
+    "手机",
+    "微信",
+    "二维码",
+    "短信",
+    "朋友圈",
+    "直播间",
+    "热搜",
+    "充电宝",
+    "蓝牙耳机",
+    "笔记本电脑",
+    "平板电脑",
+    "路由器",
+    "服务器",
+    "防火墙",
+    "股市",
+    "股票",
+    "董事会",
+    "上市公司",
+    "股权",
+    "风险投资",
+    "写字楼",
+    "打卡",
+    "加班",
+    "年终奖",
+    "绩效考核",
+    "劳动合同",
+    "高铁",
+    "地铁",
+    "红绿灯",
+    "斑马线",
+    "高速公路",
+    "立交桥",
+    "网约车",
+    "出租车",
+    "私家车",
+    "新能源车",
+    "电梯",
+    "自动扶梯",
+    "空调",
+    "冰箱",
+    "洗衣机",
+    "微波炉",
+    "电磁炉",
+    "手表",
+    "电视台",
+    "电影院",
+    "演唱会",
+    "咖啡馆",
+    "便利店",
+    "外卖",
+    "快递",
+    "超市",
+    "商场",
+    "信用卡",
+    "银行卡",
+    "扫码支付",
+    "身份证",
+    "护照",
+    "驾照",
+    "监控摄像头",
+    "指纹锁",
+    "防盗门",
+    "CT机",
+    "心电图",
+    "输液瓶",
+    "听诊器",
+    "手术室",
+    "高考",
+    "大学宿舍",
+    "塑料袋",
+    "保温杯",
+    "打火机",
+    "手电筒",
+    "圆珠笔",
+    "签字笔",
+    "打印机",
+    "复印机",
+    "投影仪",
+}
+
+
+def _build_scanner(script_mode: str) -> CompiledScanner:
+    registry = LexiconRegistry.from_dirs(REPO_ROOT)
+    plan = resolve_rules(
+        registry,
+        extra_ban_refs=[
+            {"lexicon_key": "lexicon:urban_modern", "mode": "hard_ban"}
+        ],
+    )
+    return CompiledScanner.from_plan(
+        plan,
+        include_style_warnings=False,
+        script_mode=script_mode,
+    )
+
+
+def _load_terms(path: Path) -> set[str]:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return {entry["term"] for entry in raw["entries"]}
+
+
+@pytest.fixture(scope="module")
+def raw_json() -> dict:
+    return json.loads(LEXICON_PATH.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def pack():
+    return load_lexicon_file(LEXICON_PATH)
+
+
+@pytest.fixture(scope="module")
+def scanner() -> CompiledScanner:
+    return _build_scanner("off")
+
+
+def test_loads_with_expected_metadata(pack) -> None:
+    assert pack.schema_version == "1.0"
+    assert pack.lexicon_type == "domain"
+    assert pack.lexicon_key == "lexicon:urban_modern"
+    assert pack.version == "1.0.0"
+    assert pack.name == "都市现代词库"
+    assert pack.description
+
+
+def test_no_level_field_on_any_entry(raw_json: dict) -> None:
+    entries = raw_json["entries"]
+    assert entries
+    for entry in entries:
+        assert "level" not in entry
+    # Guard against a stray nested "level" key anywhere in the payload.
+    assert '"level"' not in json.dumps(raw_json, ensure_ascii=False)
+
+
+def test_entry_quality(pack) -> None:
+    entries = pack.entries
+    assert 110 <= len(entries) <= 145
+
+    normalized: list[str] = []
+    for entry in entries:
+        assert entry.term
+        assert entry.term == entry.term.strip()
+        assert entry.match_mode == "literal"
+        assert entry.category in ALLOWED_CATEGORIES
+        assert entry.min_occurrences == 1
+        assert entry.note and entry.note.strip()
+        assert entry.enabled is True
+        normalized.append(normalize_text_1to1(entry.term))
+
+    assert len(normalized) == len(set(normalized))
+
+
+def test_required_terms_present(pack) -> None:
+    terms = {entry.term for entry in pack.entries}
+    assert REQUIRED_TERMS <= terms
+
+
+def test_no_overlap_with_existing_lexicons(pack) -> None:
+    own_terms = {entry.term for entry in pack.entries}
+    assert own_terms.isdisjoint(_load_terms(WUXIA_PATH))
+    assert own_terms.isdisjoint(_load_terms(XIANXIA_PATH))
+    assert own_terms.isdisjoint(_load_terms(XUANHUAN_PATH))
+
+
+def test_positive_detection(scanner: CompiledScanner) -> None:
+    text = (
+        "他早上用手机扫码支付，转了几条微信，抬头看见高铁从红绿灯旁驶过，"
+        "进了电梯开了空调，还盯着手表看电视台的新闻。"
+    )
+    report = scanner.scan_text(text)
+
+    assert report.script_hits == []
+    assert {hit.term for hit in report.hits} == {
+        "手机",
+        "扫码支付",
+        "微信",
+        "高铁",
+        "红绿灯",
+        "电梯",
+        "空调",
+        "手表",
+        "电视台",
+    }
+    for hit in report.hits:
+        assert hit.channel == "hard_ban"
+        assert hit.category in ALLOWED_CATEGORIES
+        assert hit.note
+
+
+@pytest.mark.parametrize(
+    "text, expected_term, expected_matched_text",
+    [
+        ("ＫＰＩ", "KPI", "ＫＰＩ"),
+        ("5G网络", "5G", "5G"),
+        ("996工作制", "996", "996"),
+        ("连上WiFi", "WiFi", "WiFi"),
+        ("掏出手机", "手机", "手机"),
+        ("乘坐高铁", "高铁", "高铁"),
+        ("抬起手表", "手表", "手表"),
+        ("打开电视台", "电视台", "电视台"),
+    ],
+)
+def test_ascii_and_core_positive_detection(
+    scanner: CompiledScanner,
+    text: str,
+    expected_term: str,
+    expected_matched_text: str,
+) -> None:
+    report = scanner.scan_text(text)
+    matched = {hit.term: hit.matched_text for hit in report.hits}
+    assert expected_term in matched
+    assert matched[expected_term] == expected_matched_text
+
+
+@pytest.mark.parametrize(
+    "text, forbidden_terms",
+    [
+        ("25G", {"5G"}),
+        ("15GB", {"5G"}),
+        ("1996", {"996"}),
+        ("APPT", {"PPT", "APP"}),
+        ("SKIPPING", {"KPI"}),
+    ],
+)
+def test_ascii_boundary_precision(
+    scanner: CompiledScanner,
+    text: str,
+    forbidden_terms: set[str],
+) -> None:
+    report = scanner.scan_text(text)
+    assert forbidden_terms.isdisjoint({hit.term for hit in report.hits})
+
+
+def test_zh_hant_scan_matches_traditional_spans() -> None:
+    text = "他抬手看手錶，又留意電視臺的新聞。"
+    scanner = _build_scanner("zh-Hant")
+    report = scanner.scan_text(text)
+
+    matched = {hit.term: hit for hit in report.hits}
+    assert "手表" in matched
+    assert "电视台" in matched
+
+    hand = matched["手表"]
+    assert hand.matched_text == "手錶"
+    assert (hand.start, hand.end) == (
+        text.index("手錶"),
+        text.index("手錶") + len("手錶"),
+    )
+
+    tv = matched["电视台"]
+    assert tv.matched_text == "電視臺"
+    assert (tv.start, tv.end) == (
+        text.index("電視臺"),
+        text.index("電視臺") + len("電視臺"),
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # Ordinary historical setting.
+        "长安城的市集上，商贩挑着担子叫卖，胡商牵着骆驼穿过朱雀大街。"
+        "衙门里的书吏正在誊抄户籍，城外的农户忙着收割粟米。",
+        # Wuxia-flavoured text must not trigger the urban lexicon.
+        "他运起内力，施展轻功跃上屋檐，反手掷出飞镖，点倒两名江湖汉子。",
+        # Xianxia-flavoured text must not trigger the urban lexicon.
+        "他盘膝而坐，吸收天地灵气，祭出飞剑斩向妖兽，心中默念清心咒。",
+        # Classical battlefield prose.
+        "将军披甲执戟，率领铁骑冲阵，帐中军师正翻阅竹简兵书。",
+    ],
+)
+def test_zero_false_positives_on_non_urban_text(
+    scanner: CompiledScanner, text: str
+) -> None:
+    report = scanner.scan_text(text)
+    assert report.hits == []
+    assert report.warnings == []
