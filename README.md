@@ -11,14 +11,22 @@
 - `cfl/`：零运行时依赖纯 Python 核心包（`models`, `ac_automaton`, `script_purity`, `resolver`, `scanner`, `importer`, `validator`, `manifest`）。
 - `lexicons/`：7 个中性题材词库（`lexicon_type = "domain"`，严禁词条级 `level`）+ 1 个跨题材风格预警库（`lexicon_type = "warning"`）。
 - `rules/`：5 套预设题材禁词规则，支持直接新增 `.json` 动态发现。
-- `common/`：`script_purity.json`、`common_words_zh.txt` 及简繁构建源数据。
+- `common/`：`script_purity.json`、跨题材高频通用词抑制表 `common_words_zh.txt` 及简繁构建源数据。
 - `tools/`：本地命令行工具（`check_text.py`, `import_ime.py`, `validate.py`, `build_manifest.py`, `build_script_purity.py`, `enrich_notes.py`）。
 
-## 与下游应用（如 AIFictionForge）的契约映射
+## 与下游应用（如 AIFictionForge）的契约与职责边界
 
-- `lexicons/*.json`（`lexicon_type = "domain"`）不携带词条级 `level`；拦截或预警级别由生效规则的 `ban_refs[].mode`（`hard_ban` / `warning_only`）决定。
-- `lexicons/style_warnings.json`（`lexicon_type = "warning"`）天然进入预警通道，不可被规则 `ban_refs` / `allow_refs` 引用。
-- 下游增量热更新消费 `manifest.json`，逐文件校验 `schema_version` 与 `sha256`，不覆盖用户自定义层。
+本仓定位为**独立的开源中文小说词库与本地校验基座**，专注数据质量、本地引擎与纯本地协议原语，不内置网络客户端或特定宿主的 UI/报表胶水逻辑：
+
+- **数据与规则契约**：
+  - `lexicons/*.json`（`lexicon_type = "domain"`）不携带词条级 `level`；拦截或预警级别由生效规则的 `ban_refs[].mode`（`hard_ban` / `warning_only`）决定。
+  - `lexicons/style_warnings.json`（`lexicon_type = "warning"`）天然进入预警通道，不可被规则 `ban_refs` / `allow_refs` 引用。
+  - `common/common_words_zh.txt` 维护跨题材高频日常通用词（目标 3,000–5,000 词），且与全部内置词库保持零重叠。
+- **扫描报告语义契约**：
+  - `ScanReport.hits` / `warnings` 按每处命中跨度展开；`MatchHit.occurrences` 表示该词条在当前单章内的总出现次数，跨章聚合总命中数或词频排行时应按 `MatchHit` 条目数计数，严禁对 `occurrences` 求和。
+- **热更新与双仓分工**：
+  - **本仓负责**：确定性 `manifest.json`、安全相对路径校验、无网络 `manifest` 差异比对与单文件/字节合法性校验原语。
+  - **下游应用负责**：异步网络热更新（如 `httpx` 拉取 + 原子落盘至覆盖目录 + 缓存失效）、万词导入预览缓存/分桶分页/勾选合流、单章实时体检、全书多章聚合报表与「本书豁免」业务闭环。
 
 ## 开发与测试环境
 
