@@ -602,33 +602,6 @@
       "enabled": true
     },
     {
-      "term": "财报",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用账册、流水簿",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "团建",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用宴饮、结社",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "躺平",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用归隐、避世",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "社畜",
       "match_mode": "literal",
       "category": "职场金融",
@@ -692,29 +665,11 @@
       "enabled": true
     },
     {
-      "term": "周报",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用旬报、呈文",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "加班费",
       "match_mode": "literal",
       "category": "职场金融",
       "min_occurrences": 1,
       "note": "改用工钱、赏钱",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "发票",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用收据、字据",
       "exemptions": [],
       "enabled": true
     },
@@ -737,15 +692,6 @@
       "enabled": true
     },
     {
-      "term": "按揭",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用典押、抵借",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "首付",
       "match_mode": "literal",
       "category": "职场金融",
@@ -760,15 +706,6 @@
       "category": "职场金融",
       "min_occurrences": 1,
       "note": "改用合股、公帑",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "牛市",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用行情看涨、买气旺盛",
       "exemptions": [],
       "enabled": true
     },
@@ -805,15 +742,6 @@
       "category": "职场金融",
       "min_occurrences": 1,
       "note": "改用契券、期票",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "副业",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用兼营、别业",
       "exemptions": [],
       "enabled": true
     },
@@ -1048,33 +976,6 @@
       "category": "现代交通",
       "min_occurrences": 1,
       "note": "改用驿馆正堂",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "堵车",
-      "match_mode": "literal",
-      "category": "现代交通",
-      "min_occurrences": 1,
-      "note": "改用车马拥塞",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "限行",
-      "match_mode": "literal",
-      "category": "现代交通",
-      "min_occurrences": 1,
-      "note": "改用路禁、宵禁",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "打车",
-      "match_mode": "literal",
-      "category": "现代交通",
-      "min_occurrences": 1,
-      "note": "改用雇车、唤轿",
       "exemptions": [],
       "enabled": true
     },
@@ -1529,15 +1430,6 @@
       "enabled": true
     },
     {
-      "term": "医保",
-      "match_mode": "literal",
-      "category": "现代医疗教育",
-      "min_occurrences": 1,
-      "note": "改用官医诊治、公费医药",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "三甲医院",
       "match_mode": "literal",
       "category": "现代医疗教育",
@@ -1880,38 +1772,11 @@
       "enabled": true
     },
     {
-      "term": "追剧",
-      "match_mode": "literal",
-      "category": "现代娱乐媒介",
-      "min_occurrences": 1,
-      "note": "改用连看戏文",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "追星",
-      "match_mode": "literal",
-      "category": "现代娱乐媒介",
-      "min_occurrences": 1,
-      "note": "改用捧角儿",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "短视频",
       "match_mode": "literal",
       "category": "现代娱乐媒介",
       "min_occurrences": 1,
       "note": "改用皮影、杂耍",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "主播",
-      "match_mode": "literal",
-      "category": "现代娱乐媒介",
-      "min_occurrences": 1,
-      "note": "改用说书人、艺人",
       "exemptions": [],
       "enabled": true
     },
@@ -1979,15 +1844,6 @@
       "enabled": true
     },
     {
-      "term": "票房",
-      "match_mode": "literal",
-      "category": "现代娱乐媒介",
-      "min_occurrences": 1,
-      "note": "改用卖座、堂会进项",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "首映",
       "match_mode": "literal",
       "category": "现代娱乐媒介",
@@ -2002,24 +1858,6 @@
       "category": "现代娱乐媒介",
       "min_occurrences": 1,
       "note": "改用戏园、茶园",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "小区",
-      "match_mode": "literal",
-      "category": "城市居住",
-      "min_occurrences": 1,
-      "note": "改用坊巷、里弄",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "业主",
-      "match_mode": "literal",
-      "category": "城市居住",
-      "min_occurrences": 1,
-      "note": "改用房主、屋主",
       "exemptions": [],
       "enabled": true
     },

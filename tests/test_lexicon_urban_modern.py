@@ -126,7 +126,6 @@ REQUIRED_TERMS = {
     "共享单车",
     "三甲医院",
     "学区房",
-    "小区",
     "剧本杀",
     "打印机",
     "复印机",
@@ -189,7 +188,7 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert 210 <= len(entries) <= 250
+    assert 200 <= len(entries) <= 240
 
     normalized: list[str] = []
     for entry in entries:
@@ -336,7 +335,7 @@ def test_new_markers_positive_detection(scanner: CompiledScanner) -> None:
     text = (
         "他用支付宝下单，刷着抖音，又在微信群里约人看直播带货；"
         "公司的融资和裁员传得沸沸扬扬，打工人只关心年终奖。"
-        "周末他骑共享单车去三甲医院体检，顺路看了眼学区房和小区。"
+        "周末他骑共享单车去三甲医院体检，顺路看了眼学区房。"
     )
     report = scanner.scan_text(text)
 
@@ -352,7 +351,6 @@ def test_new_markers_positive_detection(scanner: CompiledScanner) -> None:
         "共享单车",
         "三甲医院",
         "学区房",
-        "小区",
     }
     assert expected <= matched
     for hit in report.hits:
@@ -398,6 +396,24 @@ def test_modern_markers_hard_ban_in_ancient_setting(
         "他变卖田产物业费用度日，终至一贫如洗。",
         "轻骑连夜追番兵，至天明方返。",
         "潮水涨停，舟不得发，众人只好在渡口等候。",
+        "县衙发票签差，拘提人犯到案。",
+        "一行人赶往牛市，买两匹牛做脚力。",
+        "农家副业，采桑饲蚕而已。",
+        "地契上业主姓名画押俱全。",
+        "盐务票房书吏核算票引。",
+        "城外小区烟火稠密，鸡犬相闻。",
+        "公文限行十日必达。",
+        "他以房产按揭，约期偿还。",
+        "他使一招追星赶月，长剑直取咽喉。",
+        "连夜延医保胎，母子平安。",
+        "官军连夜追剧寇，直至山下。",
+        "儒者主播文教，泽被乡里。",
+        "乡民结团建堡，以御流寇。",
+        "乡绅捐财报效军需，以报效朝廷。",
+        "店家鞭打车马，先行为他探路。",
+        "他身子躺平在草堆上，动弹不得。",
+        "官道堵车骑不得进。",
+        "他每旬必周报于上官。",
     ],
 )
 def test_classical_boundary_probes_have_no_hits(
