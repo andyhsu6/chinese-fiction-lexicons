@@ -70,7 +70,6 @@ REQUIRED_TERMS = {
     # 人工智能与赛博
     "人工智能",
     "AI",
-    "神经网络",
     "智脑",
     "主控智脑",
     "量子计算机",
@@ -131,6 +130,15 @@ REQUIRED_TERMS = {
     "合成人",
     "端粒酶",
     "突变体",
+    # 2026-12 扩充（设定词，非真实科学术语）
+    "曲率航行",
+    "星际航道",
+    "戴森云",
+    "冷冻休眠",
+    "神经直连",
+    "意识备份",
+    "维度裂隙",
+
 }
 
 
@@ -173,7 +181,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:scifi"
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.1.0"
     assert pack.name == "科幻词库"
     assert pack.description
 
@@ -189,7 +197,8 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert 85 <= len(entries) <= 125
+    # Only a quality floor is asserted; the curated pack keeps growing.
+    assert len(entries) >= 165
 
     normalized: list[str] = []
     for entry in entries:
@@ -262,6 +271,27 @@ def test_ascii_ai_requires_word_boundary(scanner: CompiledScanner) -> None:
         "周末他回到出租屋，打开外卖软件点了份牛肉面，"
         "顺手把洗好的衣服晾在阳台；楼下的便利店二十四小时营业，"
         "街角咖啡馆放着轻音乐。",
+        # Real modern science/tech news prose: real science terms are ordinary
+        # vocabulary, so none of the stage-2 setting terms may fire here.
+        "科研团队用量子计算研究新材料，芯片制程继续缩小，"
+        "集成电路产业链也在调整，半导体设备订单增加。",
+        "工厂装了机械手和激光器，用等离子体设备处理表面，"
+        "纳米材料与纳米颗粒的应用越来越广。",
+        "这颗卫星靠引力场调整轨道，地面用激光雷达监测大气层，"
+        "环境监测站同步记录辐射数据。",
+        "他学习深度学习，训练模型参数，也在做数字孪生工厂，"
+        "机器人学和无人机配送都是热门方向。",
+        # Real standard vocabulary that must never be treated as a genre term:
+        # 深空探测 is an official programme name, 基因剪刀 the CRISPR nickname,
+        # 神经毒素 a health-agency term, 蜂群无人机 a defence-reporting term.
+        "航天局召开新闻发布会，公布了新一轮深空探测计划，"
+        "同时推进离子推进与太阳帆试验。",
+        "这篇报道说，基因剪刀技术再度获奖，科学家用它做定向进化，"
+        "人造子宫的伦理问题也引发讨论。",
+        "卫健委通报称，这批产品含有强烈神经毒素，"
+        "刑侦部门已介入调查。",
+        "军事频道介绍了蜂群无人机与战斗机器人，"
+        "无人集群作战成为新趋势。",
     ],
 )
 def test_zero_false_positives_on_non_scifi_text(
