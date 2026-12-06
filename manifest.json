@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-05T16:09:55Z",
+  "generated_at": "2026-12-06T03:03:14Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -21,11 +21,11 @@
     },
     "lexicon:scifi": {
       "path": "lexicons/scifi.json",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "lexicon_type": "domain",
       "name": "科幻词库",
-      "term_count": 118,
-      "sha256": "a977a7c62985f7d51d0cbde5414c06ac34b06bbd613164881dc6005a83ed1bf9"
+      "term_count": 183,
+      "sha256": "ca22137ab079aa24a741f8eadf0d669550df404553eb58eb642415234d875cba"
     },
     "lexicon:style_warnings": {
       "path": "lexicons/style_warnings.json",
