@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-06T03:14:19Z",
+  "generated_at": "2026-12-06T04:09:15Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -45,11 +45,11 @@
     },
     "lexicon:urban_modern": {
       "path": "lexicons/urban_modern.json",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "lexicon_type": "domain",
       "name": "都市现代词库",
-      "term_count": 130,
-      "sha256": "048c1916fdc8097a21976643237b5954764fd530de5c3df7df6d5001c0a3ec89"
+      "term_count": 210,
+      "sha256": "ee0dc0508d5ef74b9455c391cabf9f4d9dfa2a1f83b979701d12dc15d20c2fb2"
     },
     "lexicon:wuxia": {
       "path": "lexicons/wuxia.json",
