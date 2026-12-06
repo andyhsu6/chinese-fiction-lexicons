@@ -129,16 +129,14 @@ REQUIRED_TERMS = {
     "生物培养舱",
     "合成人",
     "端粒酶",
-    "突变体",    # 2026-12 扩充（设定词，非真实科学术语）
+    "突变体",
+    # 2026-12 扩充（设定词，非真实科学术语）
     "曲率航行",
     "星际航道",
     "戴森云",
     "冷冻休眠",
     "神经直连",
     "意识备份",
-    "基因剪刀",
-    "人造子宫",
-    "世界线",
     "维度裂隙",
 
 }
@@ -200,7 +198,7 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 def test_entry_quality(pack) -> None:
     entries = pack.entries
     # Only a quality floor is asserted; the curated pack keeps growing.
-    assert len(entries) >= 175
+    assert len(entries) >= 165
 
     normalized: list[str] = []
     for entry in entries:
@@ -283,6 +281,17 @@ def test_ascii_ai_requires_word_boundary(scanner: CompiledScanner) -> None:
         "环境监测站同步记录辐射数据。",
         "他学习深度学习，训练模型参数，也在做数字孪生工厂，"
         "机器人学和无人机配送都是热门方向。",
+        # Real standard vocabulary that must never be treated as a genre term:
+        # 深空探测 is an official programme name, 基因剪刀 the CRISPR nickname,
+        # 神经毒素 a health-agency term, 蜂群无人机 a defence-reporting term.
+        "航天局召开新闻发布会，公布了新一轮深空探测计划，"
+        "同时推进离子推进与太阳帆试验。",
+        "这篇报道说，基因剪刀技术再度获奖，科学家用它做定向进化，"
+        "人造子宫的伦理问题也引发讨论。",
+        "卫健委通报称，这批产品含有强烈神经毒素，"
+        "刑侦部门已介入调查。",
+        "军事频道介绍了蜂群无人机与战斗机器人，"
+        "无人集群作战成为新趋势。",
     ],
 )
 def test_zero_false_positives_on_non_scifi_text(

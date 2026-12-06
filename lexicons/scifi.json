@@ -274,38 +274,11 @@
       "enabled": true
     },
     {
-      "term": "空间跳跃",
-      "match_mode": "literal",
-      "category": "星际航行",
-      "min_occurrences": 1,
-      "note": "跳过空间的位移，可改为“折跃”“空间跃迁”，注意与“跃迁”区分",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "星舰引擎",
       "match_mode": "literal",
       "category": "星际航行",
       "min_occurrences": 1,
       "note": "星舰的主推进装置，可改为“主推进机”“舰用动力机”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "深空探测",
-      "match_mode": "literal",
-      "category": "星际航行",
-      "min_occurrences": 1,
-      "note": "对遥远太空的探查，可改为“远太空探查”“深空勘察”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "离子推进",
-      "match_mode": "literal",
-      "category": "星际航行",
-      "min_occurrences": 1,
-      "note": "以离子流产生推力的推进方式，可改为“离子束推进”“离子喷射”",
       "exemptions": [],
       "enabled": true
     },
@@ -332,7 +305,7 @@
       "match_mode": "literal",
       "category": "星际航行",
       "min_occurrences": 1,
-      "note": "聚变用的氦三燃料，可改为“氦三聚变燃料”“第三氦燃料”",
+      "note": "聚变堆用的氦同位素燃料，可改为“氦同位素燃料”“氦聚变料”",
       "exemptions": [],
       "enabled": true
     },
@@ -342,15 +315,6 @@
       "category": "星际航行",
       "min_occurrences": 1,
       "note": "靠核爆脉冲推进的方式，可改为“脉冲核推进”“核爆推进”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "太阳帆",
-      "match_mode": "literal",
-      "category": "星际航行",
-      "min_occurrences": 1,
-      "note": "靠光压推进的巨大帆面，可改为“光帆”“星帆”",
       "exemptions": [],
       "enabled": true
     },
@@ -962,7 +926,7 @@
       "match_mode": "literal",
       "category": "高能武器与机甲",
       "min_occurrences": 1,
-      "note": "以相位能量攻击的炮，可改为“能量相炮位”“相位束发器”",
+      "note": "以相位能量攻击的炮，可改为“相位束炮”“相能量炮位”",
       "exemptions": [],
       "enabled": true
     },
@@ -994,38 +958,11 @@
       "enabled": true
     },
     {
-      "term": "无人集群",
-      "match_mode": "literal",
-      "category": "高能武器与机甲",
-      "min_occurrences": 1,
-      "note": "无人装备的集群，可改为“无人蜂群”“集群无人器”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "蜂群无人机",
-      "match_mode": "literal",
-      "category": "高能武器与机甲",
-      "min_occurrences": 1,
-      "note": "成群协同的无人机，可改为“无人机蜂群”“集群无人机”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "战斗机器人",
-      "match_mode": "literal",
-      "category": "高能武器与机甲",
-      "min_occurrences": 1,
-      "note": "用于作战的机器人，可改为“作战机械”“战斗机械体”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "自律型兵器",
       "match_mode": "literal",
       "category": "高能武器与机甲",
       "min_occurrences": 1,
-      "note": "可自主作战的兵器，可改为“自主兵器”“自律兵器”",
+      "note": "可自主作战的兵器，可改为“自主兵器”“自主作战装置”",
       "exemptions": [],
       "enabled": true
     },
@@ -1170,15 +1107,6 @@
       "category": "物理与宇宙",
       "min_occurrences": 1,
       "note": "因果首尾相接的时间结构，可改为“时间回路”“闭合时间线”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "世界线",
-      "match_mode": "literal",
-      "category": "物理与宇宙",
-      "min_occurrences": 1,
-      "note": "个体在时空中的轨迹，可改为“时空轨迹”“世界轨迹”",
       "exemptions": [],
       "enabled": true
     },
@@ -1597,15 +1525,6 @@
       "enabled": true
     },
     {
-      "term": "基因剪刀",
-      "match_mode": "literal",
-      "category": "生物科技",
-      "min_occurrences": 1,
-      "note": "基因编辑工具的俗称，可改为“基因剪辑工具”“基因剪切酶”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "基因溯源",
       "match_mode": "literal",
       "category": "生物科技",
@@ -1624,38 +1543,11 @@
       "enabled": true
     },
     {
-      "term": "人造子宫",
-      "match_mode": "literal",
-      "category": "生物科技",
-      "min_occurrences": 1,
-      "note": "人工培育胚胎的装置，可改为“人工育胎装置”“育胎舱”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "定向进化",
-      "match_mode": "literal",
-      "category": "生物科技",
-      "min_occurrences": 1,
-      "note": "人为引导的进化，可改为“导向进化”“人工定向演化”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "生物打印器官",
       "match_mode": "literal",
       "category": "生物科技",
       "min_occurrences": 1,
       "note": "打印出的人造器官，可改为“器官打印件”“生物打印脏器”",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "神经毒素",
-      "match_mode": "literal",
-      "category": "生物科技",
-      "min_occurrences": 1,
-      "note": "作用于神经的毒素，可改为“神经毒剂”“神经麻痹素”",
       "exemptions": [],
       "enabled": true
     }

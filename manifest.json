@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-06T03:03:14Z",
+  "generated_at": "2026-12-06T03:14:19Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -24,8 +24,8 @@
       "version": "1.1.0",
       "lexicon_type": "domain",
       "name": "科幻词库",
-      "term_count": 183,
-      "sha256": "ca22137ab079aa24a741f8eadf0d669550df404553eb58eb642415234d875cba"
+      "term_count": 171,
+      "sha256": "a6356bb0d747a17d96aeddef8b0a3a7828ec1e548c75f99bba4df05d272969c4"
     },
     "lexicon:style_warnings": {
       "path": "lexicons/style_warnings.json",
