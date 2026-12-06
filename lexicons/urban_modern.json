@@ -647,38 +647,11 @@
       "enabled": true
     },
     {
-      "term": "甲方",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用主顾、东家",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "乙方",
       "match_mode": "literal",
       "category": "职场金融",
       "min_occurrences": 1,
       "note": "改用承揽人、工匠",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "猎头",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用引荐、荐人",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "跳槽",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改投别家、另谋东家",
       "exemptions": [],
       "enabled": true
     },
@@ -809,24 +782,6 @@
       "enabled": true
     },
     {
-      "term": "涨停",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用价涨至顶、买盘踊跃",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "跌停",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用价跌至底、抛售不绝",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "割韭菜",
       "match_mode": "literal",
       "category": "职场金融",
@@ -841,15 +796,6 @@
       "category": "职场金融",
       "min_occurrences": 1,
       "note": "改用出资入股",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "估值",
-      "match_mode": "literal",
-      "category": "职场金融",
-      "min_occurrences": 1,
-      "note": "改用作价、核价",
       "exemptions": [],
       "enabled": true
     },
@@ -1156,15 +1102,6 @@
       "category": "现代交通",
       "min_occurrences": 1,
       "note": "改用马厩、车马房",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "车位",
-      "match_mode": "literal",
-      "category": "现代交通",
-      "min_occurrences": 1,
-      "note": "改用车房、马厩",
       "exemptions": [],
       "enabled": true
     },
@@ -1790,15 +1727,6 @@
       "enabled": true
     },
     {
-      "term": "秋招",
-      "match_mode": "literal",
-      "category": "现代医疗教育",
-      "min_occurrences": 1,
-      "note": "改用秋闱招贤",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "电影院",
       "match_mode": "literal",
       "category": "现代娱乐媒介",
@@ -1992,7 +1920,7 @@
       "match_mode": "literal",
       "category": "现代娱乐媒介",
       "min_occurrences": 1,
-      "note": "改用棋赛、比武",
+      "note": "改用棋赛、角力",
       "exemptions": [],
       "enabled": true
     },
@@ -2051,15 +1979,6 @@
       "enabled": true
     },
     {
-      "term": "追番",
-      "match_mode": "literal",
-      "category": "现代娱乐媒介",
-      "min_occurrences": 1,
-      "note": "改用连看戏文",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "票房",
       "match_mode": "literal",
       "category": "现代娱乐媒介",
@@ -2092,15 +2011,6 @@
       "category": "城市居住",
       "min_occurrences": 1,
       "note": "改用坊巷、里弄",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "物业费",
-      "match_mode": "literal",
-      "category": "城市居住",
-      "min_occurrences": 1,
-      "note": "改用里甲摊派、杂费",
       "exemptions": [],
       "enabled": true
     },

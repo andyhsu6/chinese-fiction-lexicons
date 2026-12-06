@@ -189,7 +189,7 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert 220 <= len(entries) <= 260
+    assert 210 <= len(entries) <= 250
 
     normalized: list[str] = []
     for entry in entries:
@@ -336,7 +336,7 @@ def test_new_markers_positive_detection(scanner: CompiledScanner) -> None:
     text = (
         "他用支付宝下单，刷着抖音，又在微信群里约人看直播带货；"
         "公司的融资和裁员传得沸沸扬扬，打工人只关心年终奖。"
-        "周末他骑共享单车去三甲医院体检，顺路看了眼学区房和小区物业费。"
+        "周末他骑共享单车去三甲医院体检，顺路看了眼学区房和小区。"
     )
     report = scanner.scan_text(text)
 
@@ -353,7 +353,6 @@ def test_new_markers_positive_detection(scanner: CompiledScanner) -> None:
         "三甲医院",
         "学区房",
         "小区",
-        "物业费",
     }
     assert expected <= matched
     for hit in report.hits:
@@ -385,3 +384,25 @@ def test_modern_markers_hard_ban_in_ancient_setting(
     assert all(
         hit.channel == "hard_ban" for hit in report.hits if hit.term in expected_terms
     )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "厩中骡马跳槽嘶鸣，闹了一夜，马夫提灯去瞧。",
+        "众将卸甲方才得歇，帐外又传来急报。",
+        "马车位于坡下，车夫正倚着车辕打盹。",
+        "部落围猎头人，猎罢分肉而食。",
+        "田宅估值几何，须请中人作保。",
+        "县学每岁秋招贤士，寒门子弟纷纷赴考。",
+        "他变卖田产物业费用度日，终至一贫如洗。",
+        "轻骑连夜追番兵，至天明方返。",
+        "潮水涨停，舟不得发，众人只好在渡口等候。",
+    ],
+)
+def test_classical_boundary_probes_have_no_hits(
+    scanner: CompiledScanner, text: str
+) -> None:
+    report = scanner.scan_text(text)
+    assert report.hits == []
+    assert report.warnings == []

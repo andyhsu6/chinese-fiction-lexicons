@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-06T03:55:17Z",
+  "generated_at": "2026-12-06T04:03:30Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -48,8 +48,8 @@
       "version": "1.1.0",
       "lexicon_type": "domain",
       "name": "都市现代词库",
-      "term_count": 238,
-      "sha256": "ddbeca4b9036ce5fd041766482ceafb556523ffb1982e30ff146a297f5991d67"
+      "term_count": 228,
+      "sha256": "f943ef8bcf098038ab98ba8f5509c0fbf9481c59b45a4a615b8f08d412282b8e"
     },
     "lexicon:wuxia": {
       "path": "lexicons/wuxia.json",
