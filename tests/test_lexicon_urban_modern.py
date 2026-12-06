@@ -29,6 +29,7 @@ ALLOWED_CATEGORIES = {
     "生活器具",
     "现代医疗教育",
     "现代娱乐媒介",
+    "城市居住",
 }
 
 REQUIRED_TERMS = {
@@ -117,6 +118,16 @@ REQUIRED_TERMS = {
     "手电筒",
     "圆珠笔",
     "签字笔",
+    "支付宝",
+    "抖音",
+    "直播带货",
+    "打工人",
+    "融资",
+    "共享单车",
+    "三甲医院",
+    "学区房",
+    "小区",
+    "剧本杀",
     "打印机",
     "复印机",
     "投影仪",
@@ -162,7 +173,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:urban_modern"
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.1.0"
     assert pack.name == "都市现代词库"
     assert pack.description
 
@@ -178,7 +189,7 @@ def test_no_level_field_on_any_entry(raw_json: dict) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert 110 <= len(entries) <= 145
+    assert 220 <= len(entries) <= 260
 
     normalized: list[str] = []
     for entry in entries:
@@ -319,3 +330,58 @@ def test_zero_false_positives_on_non_urban_text(
     report = scanner.scan_text(text)
     assert report.hits == []
     assert report.warnings == []
+
+
+def test_new_markers_positive_detection(scanner: CompiledScanner) -> None:
+    text = (
+        "他用支付宝下单，刷着抖音，又在微信群里约人看直播带货；"
+        "公司的融资和裁员传得沸沸扬扬，打工人只关心年终奖。"
+        "周末他骑共享单车去三甲医院体检，顺路看了眼学区房和小区物业费。"
+    )
+    report = scanner.scan_text(text)
+
+    matched = {hit.term for hit in report.hits}
+    expected = {
+        "支付宝",
+        "抖音",
+        "微信群",
+        "直播带货",
+        "融资",
+        "裁员",
+        "打工人",
+        "共享单车",
+        "三甲医院",
+        "学区房",
+        "小区",
+        "物业费",
+    }
+    assert expected <= matched
+    for hit in report.hits:
+        if hit.term in expected:
+            assert hit.channel == "hard_ban"
+            assert hit.category in ALLOWED_CATEGORIES
+            assert hit.note
+
+
+@pytest.mark.parametrize(
+    "text, expected_terms",
+    [
+        (
+            "那穿越来的公子掏出手机扫码，又点开支付宝看直播带货，满座宾客面面相觑。",
+            {"手机", "支付宝", "直播带货"},
+        ),
+        (
+            "营中军师竟拿出无人机侦察，营帐里还挂着健康码，将军看得目瞪口呆。",
+            {"无人机", "健康码"},
+        ),
+    ],
+)
+def test_modern_markers_hard_ban_in_ancient_setting(
+    scanner: CompiledScanner, text: str, expected_terms: set[str]
+) -> None:
+    report = scanner.scan_text(text)
+    matched = {hit.term for hit in report.hits}
+    assert expected_terms <= matched
+    assert all(
+        hit.channel == "hard_ban" for hit in report.hits if hit.term in expected_terms
+    )
