@@ -12,6 +12,7 @@ cached on ``(st_mtime_ns, st_size)`` so repeated calls stay cheap.
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from pathlib import Path
 from typing import Callable, Iterable
 
@@ -25,6 +26,8 @@ __all__ = [
     "BuiltinZhSegmenter",
     "get_builtin_segmenter",
     "build_boundary_sets",
+    "build_boundary_index",
+    "span_is_covered",
 ]
 
 Segmenter = Callable[[str], Iterable[tuple[int, int]]]
@@ -208,6 +211,78 @@ def get_builtin_segmenter(path: Path | None = None) -> BuiltinZhSegmenter:
     return segmenter
 
 
+def build_boundary_index(
+    spans: Iterable[tuple[int, int]],
+    text_len: int,
+) -> (
+    tuple[
+        frozenset[int],
+        frozenset[int],
+        tuple[tuple[int, int], ...],
+    ]
+    | None
+):
+    """Build token start/end sets plus coalesced covered intervals.
+
+    Spans are validated with the same rules as :func:`build_boundary_sets`
+    (non-``int`` members, ``bool`` members, negative or empty or out-of-range
+    offsets are dropped). When no valid span survives, ``None`` is returned.
+
+    The surviving spans are merged into sorted, disjoint, coalesced half-open
+    intervals so callers can check whether a whole matched range lies inside
+    the union of segmenter output.
+    """
+
+    starts: set[int] = set()
+    ends: set[int] = set()
+    valid: list[tuple[int, int]] = []
+    for s, e in spans:
+        if isinstance(s, bool) or isinstance(e, bool):
+            continue
+        if not isinstance(s, int) or not isinstance(e, int):
+            continue
+        if 0 <= s < e <= text_len:
+            starts.add(s)
+            ends.add(e)
+            valid.append((s, e))
+
+    if not starts:
+        return None
+
+    valid.sort()
+    merged: list[tuple[int, int]] = []
+    for s, e in valid:
+        if merged and s <= merged[-1][1]:
+            prev_start, prev_end = merged[-1]
+            if e > prev_end:
+                merged[-1] = (prev_start, e)
+        else:
+            merged.append((s, e))
+
+    return frozenset(starts), frozenset(ends), tuple(merged)
+
+
+def span_is_covered(
+    covered: tuple[tuple[int, int], ...],
+    start: int,
+    end: int,
+) -> bool:
+    """Return ``True`` iff ``[start, end)`` lies inside one covered interval.
+
+    Because *covered* is sorted, disjoint and coalesced, the range is fully
+    covered by the union of the original spans iff a single interval contains
+    both of its endpoints.
+    """
+
+    if not covered:
+        return False
+    index = bisect_right(covered, (start, float("inf"))) - 1
+    if index < 0:
+        return False
+    iv_start, iv_end = covered[index]
+    return iv_start <= start and end <= iv_end
+
+
 def build_boundary_sets(
     spans: Iterable[tuple[int, int]],
     text_len: int,
@@ -219,17 +294,8 @@ def build_boundary_sets(
     is returned so callers can disable boundary filtering for that text.
     """
 
-    starts: set[int] = set()
-    ends: set[int] = set()
-    for s, e in spans:
-        if isinstance(s, bool) or isinstance(e, bool):
-            continue
-        if not isinstance(s, int) or not isinstance(e, int):
-            continue
-        if 0 <= s < e <= text_len:
-            starts.add(s)
-            ends.add(e)
-
-    if not starts:
+    index = build_boundary_index(spans, text_len)
+    if index is None:
         return None
-    return frozenset(starts), frozenset(ends)
+    starts, ends, _covered = index
+    return starts, ends

@@ -1060,3 +1060,31 @@ def test_zh_boundary_fail_open_on_empty_segmenter(
     assert [h.term for h in scanner2.scan_text("闯入禁地").hits] == [
         "禁地"
     ]
+
+
+def test_zh_boundary_fail_open_on_partial_segmenter_coverage(
+    tmp_path: Path,
+) -> None:
+    _make_workspace(
+        tmp_path,
+        {"a.json": _lexicon("lexicon:a", [{"term": "禁地"}])},
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+
+    partial = CompiledScanner.from_plan(
+        plan, script_mode="off", segmenter=lambda s: [(0, 2)]
+    )
+    # Hit at [3, 5) is uncovered by [(0, 2)] -> fail-open, must not be dropped.
+    assert [h.term for h in partial.scan_text("他闯入禁地做了坏事").hits] == [
+        "禁地"
+    ]
+    # Hit at [1, 3) is only half-covered by [(0, 2)] -> fail-open.
+    assert [h.term for h in partial.scan_text("严禁地方").hits] == ["禁地"]
+
+    full = CompiledScanner.from_plan(
+        plan, script_mode="off", segmenter=lambda s: [(0, 2), (2, 4)]
+    )
+    assert full.scan_text("严禁地方").hits == []

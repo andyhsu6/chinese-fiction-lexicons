@@ -132,7 +132,7 @@ def test_configured_exemption_suppresses_generic_term(
 
 def test_modern_collocation_exemptions(scanner: CompiledScanner) -> None:
     modern_texts = [
-        "这家企业多年来坚持苦练内功，产品口碑极佳。",
+        "这家企业多年来坚持苦练内功，企业修炼内功才能行稳致远。",
         "酒吧墙上挂着一块飞镖盘，周末还有飞镖比赛。",
         "学术讨论应当抛开门派之见。",
     ]
@@ -141,6 +141,6 @@ def test_modern_collocation_exemptions(scanner: CompiledScanner) -> None:
         assert report.hits == [], text
         assert report.warnings == [], text
 
-    genuine = scanner.scan_text("他运转内功，反手掷出飞镖，独闯各家门派。")
+    genuine = scanner.scan_text("他在密室修炼内功，反手掷出飞镖，独闯各家门派。")
     terms = {hit.term for hit in genuine.hits}
     assert {"内功", "飞镖", "门派"} <= terms

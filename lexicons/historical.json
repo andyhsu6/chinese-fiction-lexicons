@@ -2164,6 +2164,51 @@
       "note": "民间学塾，可改为“家塾”“蒙馆”",
       "exemptions": [],
       "enabled": true
+    },
+    {
+      "term": "左丞相",
+      "match_mode": "literal",
+      "category": "官制朝堂",
+      "min_occurrences": 1,
+      "note": "古代中枢高官，现代改用负责人或主事",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "右丞相",
+      "match_mode": "literal",
+      "category": "官制朝堂",
+      "min_occurrences": 1,
+      "note": "古代中枢高官，现代改用负责人或主事",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "总督府",
+      "match_mode": "literal",
+      "category": "官制朝堂",
+      "min_occurrences": 1,
+      "note": "明清地方最高官署，现代改用办公大楼或省政府",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "都督府",
+      "match_mode": "literal",
+      "category": "军制刑律",
+      "min_occurrences": 1,
+      "note": "古代军事统帅官署，现代改用指挥部或军区机关",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "武进士",
+      "match_mode": "literal",
+      "category": "科举文教",
+      "min_occurrences": 1,
+      "note": "古代武科最高功名，现代改用散打冠军或武术名家",
+      "exemptions": [],
+      "enabled": true
     }
   ]
 }

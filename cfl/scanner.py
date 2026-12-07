@@ -30,9 +30,10 @@ from cfl.script_purity import (
 )
 from cfl.segmenter import (
     Segmenter,
-    build_boundary_sets,
+    build_boundary_index,
     get_builtin_segmenter,
     is_pure_cjk,
+    span_is_covered,
 )
 
 __all__ = ["CompiledScanner"]
@@ -332,12 +333,24 @@ class CompiledScanner:
             regex_text = text
 
         boundary_computed = False
-        boundary_sets: tuple[frozenset[int], frozenset[int]] | None = None
+        boundary_index: (
+            tuple[
+                frozenset[int],
+                frozenset[int],
+                tuple[tuple[int, int], ...],
+            ]
+            | None
+        ) = None
 
         def get_boundaries() -> (
-            tuple[frozenset[int], frozenset[int]] | None
+            tuple[
+                frozenset[int],
+                frozenset[int],
+                tuple[tuple[int, int], ...],
+            ]
+            | None
         ):
-            nonlocal boundary_computed, boundary_sets
+            nonlocal boundary_computed, boundary_index
             if not boundary_computed:
                 boundary_computed = True
                 if self._segmenter is not None:
@@ -348,10 +361,10 @@ class CompiledScanner:
                             text, char_map=None, fold_ascii_case=False
                         )
                     )
-                    boundary_sets = build_boundary_sets(
+                    boundary_index = build_boundary_index(
                         self._segmenter(seg_text), len(seg_text)
                     )
-            return boundary_sets
+            return boundary_index
 
         hits = self._scan_channel(
             text, norm_text, regex_text, self._hard, get_boundaries
@@ -401,7 +414,13 @@ class CompiledScanner:
         regex_text: str,
         channel: _Channel,
         get_boundaries: Callable[
-            [], tuple[frozenset[int], frozenset[int]] | None
+            [],
+            tuple[
+                frozenset[int],
+                frozenset[int],
+                tuple[tuple[int, int], ...],
+            ]
+            | None,
         ],
     ) -> list[MatchHit]:
         # 1. Raw literal and regex hits.
@@ -431,11 +450,12 @@ class CompiledScanner:
         ):
             bounds = get_boundaries()
             if bounds is not None:
-                starts, ends = bounds
+                starts, ends, covered = bounds
                 raw = [
                     (start, end, bind)
                     for start, end, bind in raw
                     if not bind.needs_zh_boundary
+                    or not span_is_covered(covered, start, end)
                     or (start in starts and end in ends)
                 ]
 

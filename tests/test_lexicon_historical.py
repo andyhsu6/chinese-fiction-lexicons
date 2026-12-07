@@ -354,3 +354,11 @@ def test_modern_collocation_exemptions_mache_and_shalou(
         for hit in scanner.scan_text("官道上驶来一辆马车，案头的沙漏已经见底。").hits
     }
     assert {"马车", "沙漏"} <= fired
+
+
+def test_three_char_historical_compounds_not_swallowed_by_boundary_dict(
+    scanner: CompiledScanner,
+) -> None:
+    text = "左丞相与右丞相议事，总督府、都督府各派武进士前来护卫。"
+    fired = {hit.term for hit in scanner.scan_text(text).hits}
+    assert {"左丞相", "右丞相", "总督府", "都督府", "武进士"} <= fired

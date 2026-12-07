@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-07T13:13:32Z",
+  "generated_at": "2026-12-07T13:28:58Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -16,8 +16,8 @@
       "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "历史古风词库",
-      "term_count": 237,
-      "sha256": "2c6179e3874064e4fc2a5580c2f03f3a9e36974a4b05af60e3788f3cfdeb1efb"
+      "term_count": 242,
+      "sha256": "03403ffc4a43e79151c183730b71a1d5088b3fff66ddda8828ba038a8f4f7167"
     },
     "lexicon:scifi": {
       "path": "lexicons/scifi.json",
@@ -48,8 +48,8 @@
       "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "都市现代词库",
-      "term_count": 210,
-      "sha256": "71f820449769fc4c417f45aa5e9260f675d3507ff8c491bdf8d364b130571753"
+      "term_count": 219,
+      "sha256": "88f724b1a39b084b8ed0330c5d9b6048480cb9299a67f79fe9f18ee73498c449"
     },
     "lexicon:wuxia": {
       "path": "lexicons/wuxia.json",
@@ -57,7 +57,7 @@
       "lexicon_type": "domain",
       "name": "武侠词库",
       "term_count": 149,
-      "sha256": "ea3e40963f081218c17365aa2f4ce81e79e37ca2dfe00a6701b0da2e6df8bf63"
+      "sha256": "64be1aa68e1262b99dc925091df5250d8157535e28ee75745f4c792fde2d3d04"
     },
     "lexicon:xianxia": {
       "path": "lexicons/xianxia.json",

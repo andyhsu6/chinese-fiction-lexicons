@@ -437,3 +437,25 @@ def test_classical_cross_boundary_and_dakazi_exemptions(
         hit.term for hit in scanner.scan_text("他掏出手机刷了打卡记录。").hits
     }
     assert {"手机", "打卡"} <= fired
+
+
+def test_three_char_anachronism_compounds_not_swallowed_by_boundary_dict(
+    scanner: CompiledScanner,
+) -> None:
+    text = (
+        "他给师弟打电话，走出地铁站直奔飞机场；"
+        "屋里摆着电冰箱、空调器和电话机，电话铃响个不停，"
+        "他刚从门诊部和基金会回来。"
+    )
+    fired = {hit.term for hit in scanner.scan_text(text).hits}
+    assert {
+        "打电话",
+        "地铁站",
+        "飞机场",
+        "电冰箱",
+        "空调器",
+        "电话机",
+        "电话铃",
+        "门诊部",
+        "基金会",
+    } <= fired
