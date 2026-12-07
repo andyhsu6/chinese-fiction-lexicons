@@ -30,6 +30,7 @@ from cfl.manifest import (
 )
 from cfl.validator import (
     validate_asset_bytes,
+    validate_boundary_dict_text,
     validate_common_words_text,
     validate_lexicon_data,
     validate_repository,
@@ -116,6 +117,7 @@ def make_repo(
     rules: dict[str, dict[str, object]] | None = None,
     script_purity: dict[str, object] | None = None,
     common_words: str | None = None,
+    boundary_dict: str | None = None,
 ) -> Path:
     root = tmp_path / "repo"
     (root / "lexicons").mkdir(parents=True)
@@ -147,6 +149,10 @@ def make_repo(
         (root / "common" / "common_words_zh.txt").write_text(
             common_words, encoding="utf-8"
         )
+    if boundary_dict is not None:
+        (root / "common" / "zh_boundary_dict.txt").write_text(
+            boundary_dict, encoding="utf-8"
+        )
     return root
 
 
@@ -167,6 +173,9 @@ def copy_shipped_repo(tmp_path: Path) -> Path:
         REPO_ROOT / "common" / "common_words_zh.txt",
         dest / "common" / "common_words_zh.txt",
     )
+    boundary_src = REPO_ROOT / "common" / "zh_boundary_dict.txt"
+    if boundary_src.is_file():
+        shutil.copy2(boundary_src, dest / "common" / "zh_boundary_dict.txt")
     return dest
 
 
@@ -384,6 +393,53 @@ def test_missing_script_purity_file_rejected(tmp_path: Path) -> None:
     assert has_error(errors, "missing required script purity file")
 
 
+def test_validate_boundary_dict_text_rules() -> None:
+    assert (
+        validate_boundary_dict_text(
+            "# version: 1.0.0\n严禁\n地方\n地方官\n"
+        )
+        == []
+    )
+
+    assert validate_boundary_dict_text(123)
+    assert validate_boundary_dict_text("")
+    assert validate_boundary_dict_text("# version: 1.0.0\n\n")
+
+    assert validate_boundary_dict_text("# version: 1.0.0\n禁\n")
+    assert validate_boundary_dict_text("# version: 1.0.0\n狂风暴雨\n")
+    assert validate_boundary_dict_text("# version: 1.0.0\n5G\n")
+    assert validate_boundary_dict_text("# version: 1.0.0\n 严禁\n")
+    assert validate_boundary_dict_text("# version: 1.0.0\n严禁 \n")
+    assert validate_boundary_dict_text("# version: 1.0.0\n严禁\n严禁\n")
+
+
+def test_boundary_dict_allows_domain_lexicon_overlap(tmp_path: Path) -> None:
+    root = make_repo(
+        tmp_path,
+        lexicons={
+            "base": valid_lexicon(
+                entries=[
+                    {
+                        "term": "禁地",
+                        "match_mode": "literal",
+                        "min_occurrences": 1,
+                        "enabled": True,
+                    }
+                ]
+            )
+        },
+        boundary_dict="# version: 1.0.0\n严禁\n禁地\n",
+    )
+    assert validate_repository(root) == ([], [])
+
+    bad_root = make_repo(
+        tmp_path / "bad",
+        boundary_dict="# version: 1.0.0\n狂风暴雨\n",
+    )
+    errors, _ = validate_repository(bad_root)
+    assert errors
+
+
 # ---------------------------------------------------------------------------
 # Validator: cross-lexicon overlap is only a warning
 # ---------------------------------------------------------------------------
@@ -508,6 +564,22 @@ def test_real_manifest_common_assets() -> None:
     assert words["word_count"] == word_count
     assert HEX64.match(words["sha256"])
     assert words["sha256"] == sha256_file(words_path)
+
+    bdict_path = REPO_ROOT / "common" / "zh_boundary_dict.txt"
+    b_version, b_word_count = parse_common_words_meta(bdict_path, "0.0.0")
+    bdict = common["zh_boundary_dict"]
+    assert bdict["path"] == "common/zh_boundary_dict.txt"
+    assert bdict["version"] == b_version == "1.0.0"
+    assert bdict["word_count"] == b_word_count
+    assert bdict["word_count"] >= 30000
+    assert HEX64.match(bdict["sha256"])
+    assert bdict["sha256"] == sha256_file(bdict_path)
+
+    assert list(common) == [
+        "script_purity",
+        "common_words_zh",
+        "zh_boundary_dict",
+    ]
 
 
 def test_real_manifest_check_passes() -> None:
@@ -921,6 +993,26 @@ def test_validate_asset_bytes_all_types_and_tamper_cases() -> None:
     )
 
 
+def test_validate_asset_bytes_zh_boundary_dict() -> None:
+    raw = _real_bytes("common/zh_boundary_dict.txt")
+    digest = hashlib.sha256(raw).hexdigest()
+
+    assert (
+        validate_asset_bytes(
+            "common", "zh_boundary_dict", raw, expected_sha256=digest
+        )
+        == []
+    )
+
+    invalid = validate_asset_bytes(
+        "common",
+        "zh_boundary_dict",
+        b"# version: 1.0.0\n5G\n",
+        expected_sha256=None,
+    )
+    assert invalid
+
+
 # ---------------------------------------------------------------------------
 # Manifest diff primitives: safe paths and offline diffing
 # ---------------------------------------------------------------------------
@@ -1088,6 +1180,7 @@ def test_diff_manifest_statuses_and_override_precedence(
     stale_old = _lexicon_bytes("1.0.0")
     corrupt = b"{not json"
     words = "# version: 2.0.0\n天地\n玄黄\n".encode("utf-8")
+    boundary_words = "# version: 1.2.0\n严禁\n地方\n".encode("utf-8")
     brand_new_sha = _sha256_bytes(b"brand-new-remote-bytes")
 
     _write_bytes(base_dir / "lexicons" / "unchanged.json", unchanged)
@@ -1096,6 +1189,9 @@ def test_diff_manifest_statuses_and_override_precedence(
     _write_bytes(base_dir / "lexicons" / "stale.json", stale_old)
     _write_bytes(override_dir / "lexicons" / "corrupt.json", corrupt)
     _write_bytes(override_dir / "common" / "common_words_zh.txt", words)
+    _write_bytes(
+        override_dir / "common" / "zh_boundary_dict.txt", boundary_words
+    )
 
     remote_manifest = {
         "schema_version": "1.0",
@@ -1121,7 +1217,12 @@ def test_diff_manifest_statuses_and_override_precedence(
         "common": {
             "common_words_zh": _manifest_entry(
                 "common/common_words_zh.txt", "2.0.0", _sha256_bytes(words)
-            )
+            ),
+            "zh_boundary_dict": _manifest_entry(
+                "common/zh_boundary_dict.txt",
+                "1.2.0",
+                _sha256_bytes(boundary_words),
+            ),
         },
     }
 
@@ -1143,6 +1244,7 @@ def test_diff_manifest_statuses_and_override_precedence(
         "lexicon",
         "lexicon",
         "lexicon",
+        "common",
         "common",
     ]
 
@@ -1179,6 +1281,11 @@ def test_diff_manifest_statuses_and_override_precedence(
     assert words_diff.status == "up_to_date"
     assert words_diff.local_version == "2.0.0"
     assert words_diff.path == "common/common_words_zh.txt"
+
+    bdict_diff = by_key[("common", "zh_boundary_dict")]
+    assert bdict_diff.status == "up_to_date"
+    assert bdict_diff.local_version == "1.2.0"
+    assert bdict_diff.path == "common/zh_boundary_dict.txt"
 
     payload = new_diff.to_dict()
     assert set(payload) == {
