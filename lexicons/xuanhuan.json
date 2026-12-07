@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lexicon_key": "lexicon:xuanhuan",
   "lexicon_type": "domain",
   "name": "玄幻/西幻词库",
@@ -13,7 +13,13 @@
       "category": "斗气魔力",
       "min_occurrences": 1,
       "note": "改用具体的力量、体力或威压描写",
-      "exemptions": [],
+      "exemptions": [
+        "互相斗气",
+        "别斗气",
+        "瞎斗气",
+        "赌气斗气",
+        "跟自己斗气"
+      ],
       "enabled": true
     },
     {
@@ -65,9 +71,13 @@
       "term": "魔力",
       "match_mode": "literal",
       "category": "斗气魔力",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "改用具体的力量、体力或威压描写",
-      "exemptions": [],
+      "exemptions": [
+        "神奇魔力",
+        "独特魔力",
+        "无穷魔力"
+      ],
       "enabled": true
     },
     {

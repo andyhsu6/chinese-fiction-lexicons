@@ -223,7 +223,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:historical"
-    assert pack.version == "1.1.0"
+    assert pack.version == "1.1.1"
     assert pack.name == "历史古风词库"
     assert pack.description
 
@@ -335,3 +335,22 @@ def test_configured_exemption_suppresses_modern_usage(
     historical = scanner.scan_text("沿途驿站换马，他高中状元后衣锦还乡。")
     fired = {hit.term for hit in historical.hits}
     assert {"驿站", "状元"} <= fired
+
+
+def test_modern_collocation_exemptions_mache_and_shalou(
+    scanner: CompiledScanner,
+) -> None:
+    # ``马车`` is exempted inside the economic ``三驾马车`` metaphor, and
+    # ``沙漏`` inside the modern UI loading-icon sense.
+    assert scanner.scan_text("消费、投资和出口是拉动经济的三驾马车。").hits == []
+    assert (
+        scanner.scan_text("网页加载时屏幕上转着一个沙漏图标，旁边显示沙漏计时。").hits
+        == []
+    )
+
+    # Genuine historical usage still fires outside those exemption spans.
+    fired = {
+        hit.term
+        for hit in scanner.scan_text("官道上驶来一辆马车，案头的沙漏已经见底。").hits
+    }
+    assert {"马车", "沙漏"} <= fired

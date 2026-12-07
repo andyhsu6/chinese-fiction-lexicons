@@ -55,7 +55,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:wuxia"
-    assert pack.version == "1.1.0"
+    assert pack.version == "1.1.1"
     assert pack.name == "武侠词库"
     assert pack.description
 
@@ -128,3 +128,19 @@ def test_configured_exemption_suppresses_generic_term(
     # The same term still fires outside its exemption span.
     plain = scanner.scan_text("他催动内力，击退了对手。")
     assert {hit.term for hit in plain.hits} == {"内力"}
+
+
+def test_modern_collocation_exemptions(scanner: CompiledScanner) -> None:
+    modern_texts = [
+        "这家企业多年来坚持苦练内功，产品口碑极佳。",
+        "酒吧墙上挂着一块飞镖盘，周末还有飞镖比赛。",
+        "学术讨论应当抛开门派之见。",
+    ]
+    for text in modern_texts:
+        report = scanner.scan_text(text)
+        assert report.hits == [], text
+        assert report.warnings == [], text
+
+    genuine = scanner.scan_text("他运转内功，反手掷出飞镖，独闯各家门派。")
+    terms = {hit.term for hit in genuine.hits}
+    assert {"内功", "飞镖", "门派"} <= terms

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lexicon_key": "lexicon:xianxia",
   "lexicon_type": "domain",
   "name": "修仙/仙侠词库",
@@ -294,7 +294,12 @@
       "category": "法宝丹药",
       "min_occurrences": 1,
       "note": "改用器具、器物",
-      "exemptions": [],
+      "exemptions": [
+        "制胜法宝",
+        "传家法宝",
+        "镇店法宝",
+        "营销法宝"
+      ],
       "enabled": true
     },
     {
@@ -539,7 +544,13 @@
       "category": "法宝丹药",
       "min_occurrences": 1,
       "note": "改用木偶、机关人",
-      "exemptions": [],
+      "exemptions": [
+        "傀儡政权",
+        "傀儡政府",
+        "提线傀儡",
+        "木偶傀儡",
+        "傀儡戏"
+      ],
       "enabled": true
     },
     {
@@ -845,7 +856,13 @@
       "category": "宗门秘境",
       "min_occurrences": 1,
       "note": "改用险地、封锁区",
-      "exemptions": [],
+      "exemptions": [
+        "商业禁地",
+        "情感禁地",
+        "生命禁地",
+        "感情禁地",
+        "话题禁地"
+      ],
       "enabled": true
     },
     {
@@ -1082,7 +1099,12 @@
       "category": "术法神通",
       "min_occurrences": 1,
       "note": "改用心理阴影、执念",
-      "exemptions": [],
+      "exemptions": [
+        "克服心魔",
+        "战胜心魔",
+        "打破心魔",
+        "走出心魔"
+      ],
       "enabled": true
     },
     {
@@ -1292,7 +1314,21 @@
       "exemptions": [
         "康庄大道",
         "大道至简",
-        "大道之行"
+        "大道之行",
+        "林荫大道",
+        "星光大道",
+        "阳光大道",
+        "滨江大道",
+        "世纪大道",
+        "人民大道",
+        "长安大道",
+        "迎宾大道",
+        "中山大道",
+        "解放大道",
+        "和平大道",
+        "复兴大道",
+        "花园大道",
+        "中央大道"
       ],
       "enabled": true
     },
@@ -1329,11 +1365,13 @@
       "term": "功德",
       "match_mode": "literal",
       "category": "天劫大道",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "改用善行、功绩",
       "exemptions": [
         "功德无量",
-        "功德圆满"
+        "功德圆满",
+        "功德箱",
+        "功德碑"
       ],
       "enabled": true
     },
@@ -1341,11 +1379,15 @@
       "term": "因果",
       "match_mode": "literal",
       "category": "天劫大道",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "改用前因后果、关联",
       "exemptions": [
         "因果关系",
-        "因果报应"
+        "因果报应",
+        "因果推断",
+        "因果分析",
+        "因果链",
+        "因果倒置"
       ],
       "enabled": true
     },

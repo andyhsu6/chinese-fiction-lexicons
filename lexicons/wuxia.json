@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lexicon_key": "lexicon:wuxia",
   "lexicon_type": "domain",
   "name": "武侠词库",
@@ -35,7 +35,12 @@
       "category": "内功心法",
       "min_occurrences": 1,
       "note": "改写为具体的调息或体魄描写",
-      "exemptions": [],
+      "exemptions": [
+        "苦练内功",
+        "修炼内功",
+        "练好内功",
+        "企业内功"
+      ],
       "enabled": true
     },
     {
@@ -512,7 +517,9 @@
       "category": "江湖门派",
       "min_occurrences": 1,
       "note": "改用帮派、团体等中性词",
-      "exemptions": [],
+      "exemptions": [
+        "门派之见"
+      ],
       "enabled": true
     },
     {
@@ -755,7 +762,11 @@
       "category": "兵器暗器",
       "min_occurrences": 1,
       "note": "改用飞刀、掷器等具体器械",
-      "exemptions": [],
+      "exemptions": [
+        "飞镖盘",
+        "飞镖比赛",
+        "飞镖运动"
+      ],
       "enabled": true
     },
     {

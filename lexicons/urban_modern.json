@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lexicon_key": "lexicon:urban_modern",
   "lexicon_type": "domain",
   "name": "都市现代词库",
@@ -445,7 +445,9 @@
       "category": "职场金融",
       "min_occurrences": 1,
       "note": "改用点卯、签到或画押",
-      "exemptions": [],
+      "exemptions": [
+        "打卡子"
+      ],
       "enabled": true
     },
     {

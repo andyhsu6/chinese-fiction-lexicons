@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lexicon_key": "lexicon:historical",
   "lexicon_type": "domain",
   "name": "历史古风词库",
@@ -1132,7 +1132,10 @@
       "category": "古代器物",
       "min_occurrences": 1,
       "note": "古代以流沙计时的器具，可改为“流沙计时器”“计时器具”等泛称",
-      "exemptions": [],
+      "exemptions": [
+        "沙漏图标",
+        "沙漏计时"
+      ],
       "enabled": true
     },
     {
@@ -1240,7 +1243,9 @@
       "category": "古代器物",
       "min_occurrences": 1,
       "note": "古代畜力车，可改为“畜力车”“车驾”等通用说法",
-      "exemptions": [],
+      "exemptions": [
+        "三驾马车"
+      ],
       "enabled": true
     },
     {
