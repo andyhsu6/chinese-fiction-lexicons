@@ -458,3 +458,29 @@ def test_modern_prose_has_no_genre_hits(
     report = scanner.scan_text(text)
     assert report.hits == []
     assert report.warnings == []
+
+
+def test_real_repo_urban_cross_boundary_suppression(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    """Shipped urban rule must not report ``禁地`` for cross-boundary text."""
+
+    _, scanner = _compile(registry, script_maps, "都市")
+
+    for text in (
+        "这里严禁地方官员私自进入。",
+        "请核对门禁地址后再登记。",
+        "他被软禁地点至今不明。",
+    ):
+        report = scanner.scan_text(text)
+        assert all(hit.term != "禁地" for hit in report.hits), (
+            text,
+            report.hits,
+        )
+
+    for text in ("他擅闯宗门禁地。", "众人误闯入禁地深处。"):
+        report = scanner.scan_text(text)
+        assert any(hit.term == "禁地" for hit in report.hits), (
+            text,
+            report.hits,
+        )

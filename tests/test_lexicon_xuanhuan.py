@@ -84,7 +84,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:xuanhuan"
-    assert pack.version == "1.1.0"
+    assert pack.version == "1.1.1"
     assert pack.name == "玄幻/西幻词库"
     assert pack.description
     assert pack.exemptions == ()
@@ -192,3 +192,26 @@ def test_zero_false_positives_on_non_xuanhuan_text(
     report = scanner.scan_text(text)
     assert report.hits == []
     assert report.warnings == []
+
+
+def test_modern_collocation_exemptions_and_weak_signal_thresholds(
+    scanner: CompiledScanner,
+) -> None:
+    modern_texts = [
+        "他们俩经常为这点小事互相斗气，劝他别斗气了。",
+        "这首曲子有种神奇魔力，听起来令人沉醉。",
+    ]
+    for text in modern_texts:
+        report = scanner.scan_text(text)
+        assert report.hits == [], text
+        assert report.warnings == [], text
+
+    # Weak-signal terms need two occurrences, so a single casual mention is clean.
+    weak = scanner.scan_text("这座老城总有种说不出的魔力。")
+    assert weak.hits == []
+
+    genuine = scanner.scan_text(
+        "骑士周身斗气暴涨，法阵中的魔力翻涌，魔力几乎凝成实质。"
+    )
+    terms = {hit.term for hit in genuine.hits}
+    assert {"斗气", "魔力"} <= terms

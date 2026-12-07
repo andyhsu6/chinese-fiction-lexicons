@@ -301,6 +301,127 @@ def test_check_text_extra_dir_overrides_lexicon(tmp_path: Path) -> None:
     assert original_payload["reports"][0]["hits"] == []
 
 
+def test_check_text_zh_boundary_default_and_disable_flag(
+    tmp_path: Path,
+) -> None:
+    cross = _write_text(
+        tmp_path / "cross.txt", "这里严禁地方官员私自进入。\n"
+    )
+
+    default_result = _run(
+        CHECK_TEXT, cross, "--genre", "都市", "--json"
+    )
+    assert default_result.returncode == 0
+    default_payload = json.loads(default_result.stdout)
+    assert default_payload["has_hard_issues"] is False
+    assert default_payload["reports"][0]["hits"] == []
+
+    disabled_result = _run(
+        CHECK_TEXT,
+        cross,
+        "--genre",
+        "都市",
+        "--no-zh-boundary",
+        "--json",
+    )
+    assert disabled_result.returncode == 1
+    disabled_payload = json.loads(disabled_result.stdout)
+    assert disabled_payload["has_hard_issues"] is True
+    assert any(
+        hit["term"] == "禁地"
+        for hit in disabled_payload["reports"][0]["hits"]
+    )
+
+    real_hit = _write_text(
+        tmp_path / "real.txt", "他误入了一处禁地。\n"
+    )
+    real_result = _run(CHECK_TEXT, real_hit, "--genre", "都市", "--json")
+    assert real_result.returncode == 1
+    real_payload = json.loads(real_result.stdout)
+    assert any(
+        hit["term"] == "禁地"
+        for hit in real_payload["reports"][0]["hits"]
+    )
+
+    invalid_len_result = _run(
+        CHECK_TEXT,
+        cross,
+        "--genre",
+        "都市",
+        "--zh-boundary-max-len",
+        "0",
+        "--json",
+    )
+    assert invalid_len_result.returncode == 2
+    assert invalid_len_result.stderr.strip()
+
+    custom_root = tmp_path / "custom_root"
+    (custom_root / "lexicons").mkdir(parents=True)
+    (custom_root / "rules").mkdir()
+    (custom_root / "common").mkdir()
+    (custom_root / "lexicons" / "a.json").write_text(
+        json.dumps(
+            {
+                "lexicon_key": "lexicon:a",
+                "name": "Custom A",
+                "lexicon_type": "domain",
+                "entries": [{"term": "甲乙", "category": "custom"}],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (custom_root / "rules" / "r.json").write_text(
+        json.dumps(
+            {
+                "rule_key": "rule:r",
+                "name": "Custom Rule",
+                "match_genres": ["测试"],
+                "ban_refs": ["lexicon:a"],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (custom_root / "common" / "zh_boundary_dict.txt").write_text(
+        "# version: 1.0.0\n丙甲\n乙丁\n",
+        encoding="utf-8",
+    )
+
+    sample = _write_text(tmp_path / "custom.txt", "丙甲乙丁\n")
+    custom_result = _run(
+        CHECK_TEXT,
+        sample,
+        "--root",
+        custom_root,
+        "--genre",
+        "测试",
+        "--script-mode",
+        "off",
+        "--json",
+    )
+    assert custom_result.returncode == 0
+
+    custom_disabled_result = _run(
+        CHECK_TEXT,
+        sample,
+        "--root",
+        custom_root,
+        "--genre",
+        "测试",
+        "--script-mode",
+        "off",
+        "--no-zh-boundary",
+        "--json",
+    )
+    assert custom_disabled_result.returncode == 1
+    custom_disabled_payload = json.loads(custom_disabled_result.stdout)
+    assert any(
+        hit["term"] == "甲乙"
+        for hit in custom_disabled_payload["reports"][0]["hits"]
+    )
+
+
 # ---------------------------------------------------------------------------
 # enrich_notes.py -- note filling rules
 # ---------------------------------------------------------------------------

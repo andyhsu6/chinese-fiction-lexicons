@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -27,10 +28,18 @@ from cfl.script_purity import (
     check_script_purity,
     load_script_purity_maps,
 )
+from cfl.segmenter import (
+    Segmenter,
+    build_boundary_index,
+    get_builtin_segmenter,
+    is_pure_cjk,
+    span_is_covered,
+)
 
 __all__ = ["CompiledScanner"]
 
 _VALID_SCRIPT_MODES = ("zh-Hans", "zh-Hant", "off")
+_VALID_ZH_BOUNDARY_MODES = ("auto", "off")
 
 _HARD_BAN = "hard_ban"
 
@@ -53,6 +62,7 @@ class _Bind:
     min_occurrences: int
     entry_exemptions: tuple[str, ...] = ()
     norm_term: str = ""
+    needs_zh_boundary: bool = False
 
 
 @dataclass
@@ -71,12 +81,18 @@ def _bind_from_entry(
     source: str,
     channel: str,
     fold_map: dict[str, str] | None,
+    zh_boundary_max_len: int,
 ) -> _Bind:
     match_mode = entry.match_mode
     if match_mode not in ("literal", "regex"):
         match_mode = "literal"
     norm_term = normalize_text_1to1(
         entry.term, char_map=fold_map, fold_ascii_case=True
+    )
+    needs_zh_boundary = (
+        match_mode == "literal"
+        and is_pure_cjk(norm_term)
+        and 2 <= len(norm_term) <= zh_boundary_max_len
     )
     return _Bind(
         term=entry.term,
@@ -88,6 +104,7 @@ def _bind_from_entry(
         min_occurrences=entry.min_occurrences,
         entry_exemptions=tuple(entry.exemptions),
         norm_term=norm_term,
+        needs_zh_boundary=needs_zh_boundary,
     )
 
 
@@ -119,6 +136,9 @@ class CompiledScanner:
         fold_map: dict[str, str] | None,
         hard: _Channel,
         warning: _Channel,
+        segmenter: Segmenter | None = None,
+        zh_boundary_mode: str = "auto",
+        zh_boundary_max_len: int = 2,
     ) -> None:
         self.genre = genre
         self.applied_rules = applied_rules
@@ -128,6 +148,9 @@ class CompiledScanner:
         self._fold_map = fold_map
         self._hard = hard
         self._warning = warning
+        self._segmenter = segmenter
+        self.zh_boundary_mode = zh_boundary_mode
+        self.zh_boundary_max_len = zh_boundary_max_len
 
     # -- construction -------------------------------------------------------
 
@@ -139,12 +162,39 @@ class CompiledScanner:
         include_style_warnings: bool = True,
         script_mode: str = "zh-Hans",
         script_maps: ScriptPurityMaps | None = None,
+        segmenter: Segmenter | None = None,
+        zh_boundary_mode: str = "auto",
+        zh_boundary_max_len: int = 2,
+        boundary_dict_path: Path | None = None,
     ) -> "CompiledScanner":
         if script_mode not in _VALID_SCRIPT_MODES:
             raise ValueError(
                 f"invalid script_mode {script_mode!r}; "
                 f"expected one of {_VALID_SCRIPT_MODES}"
             )
+
+        if zh_boundary_mode not in _VALID_ZH_BOUNDARY_MODES:
+            raise ValueError(
+                f"invalid zh_boundary_mode {zh_boundary_mode!r}; "
+                f"expected one of {_VALID_ZH_BOUNDARY_MODES}"
+            )
+
+        if (
+            not isinstance(zh_boundary_max_len, int)
+            or isinstance(zh_boundary_max_len, bool)
+            or zh_boundary_max_len < 1
+        ):
+            raise ValueError(
+                f"invalid zh_boundary_max_len {zh_boundary_max_len!r}; "
+                f"expected a positive int"
+            )
+
+        if zh_boundary_mode == "off":
+            active_segmenter: Segmenter | None = None
+        elif segmenter is not None:
+            active_segmenter = segmenter
+        else:
+            active_segmenter = get_builtin_segmenter(boundary_dict_path)
 
         if script_mode != "off" and script_maps is None:
             script_maps = load_script_purity_maps()
@@ -159,7 +209,11 @@ class CompiledScanner:
         hard = _Channel()
         for resolved in plan.hard_ban_entries:
             bind = _bind_from_entry(
-                resolved.entry, resolved.source, resolved.channel, fold_map
+                resolved.entry,
+                resolved.source,
+                resolved.channel,
+                fold_map,
+                zh_boundary_max_len,
             )
             cls._add_bind(hard, bind, fold_map)
         for scale_pattern, rule_key in plan.scale_patterns:
@@ -190,7 +244,11 @@ class CompiledScanner:
         warning = _Channel()
         for resolved in plan.warning_only_entries:
             bind = _bind_from_entry(
-                resolved.entry, resolved.source, resolved.channel, fold_map
+                resolved.entry,
+                resolved.source,
+                resolved.channel,
+                fold_map,
+                zh_boundary_max_len,
             )
             cls._add_bind(warning, bind, fold_map)
 
@@ -201,7 +259,11 @@ class CompiledScanner:
                     if not entry.enabled:
                         continue
                     bind = _bind_from_entry(
-                        entry, pack.lexicon_key, "style_warning", fold_map
+                        entry,
+                        pack.lexicon_key,
+                        "style_warning",
+                        fold_map,
+                        zh_boundary_max_len,
                     )
                     cls._add_bind(warning, bind, fold_map)
                 pack_exemptions.extend(pack.exemptions)
@@ -232,6 +294,9 @@ class CompiledScanner:
             fold_map=fold_map,
             hard=hard,
             warning=warning,
+            segmenter=active_segmenter,
+            zh_boundary_mode=zh_boundary_mode,
+            zh_boundary_max_len=zh_boundary_max_len,
         )
 
     @staticmethod
@@ -267,11 +332,45 @@ class CompiledScanner:
         else:
             regex_text = text
 
+        boundary_computed = False
+        boundary_index: (
+            tuple[
+                frozenset[int],
+                frozenset[int],
+                tuple[tuple[int, int], ...],
+            ]
+            | None
+        ) = None
+
+        def get_boundaries() -> (
+            tuple[
+                frozenset[int],
+                frozenset[int],
+                tuple[tuple[int, int], ...],
+            ]
+            | None
+        ):
+            nonlocal boundary_computed, boundary_index
+            if not boundary_computed:
+                boundary_computed = True
+                if self._segmenter is not None:
+                    seg_text = (
+                        regex_text
+                        if self._fold_map
+                        else normalize_text_1to1(
+                            text, char_map=None, fold_ascii_case=False
+                        )
+                    )
+                    boundary_index = build_boundary_index(
+                        self._segmenter(seg_text), len(seg_text)
+                    )
+            return boundary_index
+
         hits = self._scan_channel(
-            text, norm_text, regex_text, self._hard
+            text, norm_text, regex_text, self._hard, get_boundaries
         )
         warnings = self._scan_channel(
-            text, norm_text, regex_text, self._warning
+            text, norm_text, regex_text, self._warning, get_boundaries
         )
         script_hits = check_script_purity(
             text,
@@ -314,6 +413,15 @@ class CompiledScanner:
         norm_text: str,
         regex_text: str,
         channel: _Channel,
+        get_boundaries: Callable[
+            [],
+            tuple[
+                frozenset[int],
+                frozenset[int],
+                tuple[tuple[int, int], ...],
+            ]
+            | None,
+        ],
     ) -> list[MatchHit]:
         # 1. Raw literal and regex hits.
         raw: list[tuple[int, int, _Bind]] = []
@@ -335,6 +443,21 @@ class CompiledScanner:
                 if end <= start:
                     continue
                 raw.append((start, end, bind))
+
+        # 2b. CJK word boundary check for short pure-CJK literal hits.
+        if self._segmenter is not None and any(
+            bind.needs_zh_boundary for _start, _end, bind in raw
+        ):
+            bounds = get_boundaries()
+            if bounds is not None:
+                starts, ends, covered = bounds
+                raw = [
+                    (start, end, bind)
+                    for start, end, bind in raw
+                    if not bind.needs_zh_boundary
+                    or not span_is_covered(covered, start, end)
+                    or (start in starts and end in ends)
+                ]
 
         # 3. Scoped exemption filtering.
         spans = self._exempt_spans(text, norm_text, channel)

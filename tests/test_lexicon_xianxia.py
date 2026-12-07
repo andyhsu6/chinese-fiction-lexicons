@@ -90,7 +90,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:xianxia"
-    assert pack.version == "1.1.0"
+    assert pack.version == "1.1.1"
     assert pack.name == "修仙/仙侠词库"
     assert pack.description
     assert pack.exemptions == ("灵丹妙药",)
@@ -193,3 +193,36 @@ def test_zero_false_positives_on_non_xianxia_text(
     report = scanner.scan_text(text)
     assert report.hits == []
     assert report.warnings == []
+
+
+def test_modern_collocation_exemptions_and_weak_signal_thresholds(
+    scanner: CompiledScanner,
+) -> None:
+    modern_texts = [
+        "这是品牌的制胜法宝，也是这家老字号的传家法宝。",
+        "他走在林荫大道上，穿过滨江大道，又在世纪大道换乘地铁。",
+        "这片市场曾被视为商业禁地，更是投资人的情感禁地。",
+        "历史上那个傀儡政权不过是提线傀儡罢了。",
+        "运动员必须克服心魔、战胜心魔，才能发挥出真正水平。",
+        "这份报告做了详尽的因果分析，并在景区功德箱前合影留念。",
+    ]
+    for text in modern_texts:
+        report = scanner.scan_text(text)
+        assert report.hits == [], text
+        assert report.warnings == [], text
+
+    # Weak-signal terms need two occurrences, so a single casual mention is clean.
+    weak = scanner.scan_text("这两件事互为因果，也算一件功德。")
+    assert weak.hits == []
+
+    genuine = scanner.scan_text(
+        "他祭出法宝、悟透大道、闯入禁地、炼制傀儡，却生出心魔。"
+    )
+    terms = {hit.term for hit in genuine.hits}
+    assert {"法宝", "大道", "禁地", "傀儡", "心魔"} <= terms
+
+    repeated = scanner.scan_text(
+        "前世因果缠身，今生再续因果；修得无上功德，积攒天地功德。"
+    )
+    terms = {hit.term for hit in repeated.hits}
+    assert {"因果", "功德"} <= terms

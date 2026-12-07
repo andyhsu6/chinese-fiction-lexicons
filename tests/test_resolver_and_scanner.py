@@ -850,3 +850,241 @@ def test_match_hit_occurrences_is_per_document_not_summable(
     spans = [(hit.start, hit.end) for hit in report.hits]
     assert len(set(spans)) == 3
     assert spans == [(1, 2), (3, 4), (5, 6)]
+
+
+# ---------------------------------------------------------------------------
+# Chinese word-boundary disambiguation & segmenter hook
+# ---------------------------------------------------------------------------
+
+
+def test_zh_boundary_builtin_suppresses_cross_boundary_and_keeps_real_hit(
+    tmp_path: Path,
+) -> None:
+    _make_workspace(
+        tmp_path,
+        {"a.json": _lexicon("lexicon:a", [{"term": "禁地"}])},
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+
+    scanner = CompiledScanner.from_plan(plan, script_mode="off")
+    assert scanner.scan_text("这里严禁地方官员进入").hits == []
+    assert [h.term for h in scanner.scan_text("他闯入禁地").hits] == [
+        "禁地"
+    ]
+
+    off_scanner = CompiledScanner.from_plan(
+        plan, script_mode="off", zh_boundary_mode="off"
+    )
+    assert [
+        h.term for h in off_scanner.scan_text("这里严禁地方官员进入").hits
+    ] == ["禁地"]
+
+
+def test_zh_boundary_custom_segmenter_lazy_and_single_pass(
+    tmp_path: Path,
+) -> None:
+    _make_workspace(
+        tmp_path,
+        {
+            "a.json": _lexicon("lexicon:a", [{"term": "禁地"}]),
+            "w.json": _lexicon(
+                "lexicon:w", [{"term": "绝世"}], lexicon_type="warning"
+            ),
+        },
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+
+    seen: list[str] = []
+
+    def spy(text: str) -> list[tuple[int, int]]:
+        seen.append(text)
+        if text == "严禁地方":
+            return [(0, 2), (2, 4)]
+        return [(0, 2), (2, 4), (5, 7), (7, 9)]
+
+    scanner = CompiledScanner.from_plan(
+        plan,
+        include_style_warnings=True,
+        script_mode="off",
+        segmenter=spy,
+    )
+    scanner.scan_text("今天天气很好")
+    assert seen == []
+
+    report = scanner.scan_text("闯入禁地，绝世高手")
+    assert [h.term for h in report.hits] == ["禁地"]
+    assert [h.term for h in report.warnings] == ["绝世"]
+    assert len(seen) == 1
+
+    seen_hant: list[str] = []
+
+    def spy_hant(text: str) -> list[tuple[int, int]]:
+        seen_hant.append(text)
+        return [(0, 2), (2, 4)]
+
+    hant_scanner = CompiledScanner.from_plan(
+        plan,
+        include_style_warnings=False,
+        script_mode="zh-Hant",
+        segmenter=spy_hant,
+    )
+    hant_report = hant_scanner.scan_text("嚴禁地方")
+    assert seen_hant == ["严禁地方"]
+    assert hant_report.hits == []
+
+
+def test_zh_boundary_runs_before_min_occurrences(
+    tmp_path: Path,
+) -> None:
+    _make_workspace(
+        tmp_path,
+        {
+            "a.json": _lexicon(
+                "lexicon:a",
+                [{"term": "禁地", "min_occurrences": 2}],
+            )
+        },
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+    scanner = CompiledScanner.from_plan(plan, script_mode="off")
+
+    assert scanner.scan_text("严禁地方，再次严禁地方").hits == []
+    # Discriminative ordering check: 1 genuine hit + 1 cross-boundary false
+    # positive must drop to 1 (< min_occurrences=2) and yield [].
+    assert scanner.scan_text("闯入禁地，但严禁地方官员进入").hits == []
+
+    hits = scanner.scan_text("闯入禁地，再次闯入禁地").hits
+    assert [h.term for h in hits] == ["禁地", "禁地"]
+    assert all(h.occurrences == 2 for h in hits)
+
+
+def test_zh_boundary_max_len_parameter(tmp_path: Path) -> None:
+    _make_workspace(
+        tmp_path,
+        {"a.json": _lexicon("lexicon:a", [{"term": "禁地方"}])},
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+
+    def short_segmenter(text: str) -> list[tuple[int, int]]:
+        return [(0, 2), (2, 4)]
+
+    scanner2 = CompiledScanner.from_plan(
+        plan,
+        script_mode="off",
+        segmenter=short_segmenter,
+        zh_boundary_max_len=2,
+    )
+    assert [h.term for h in scanner2.scan_text("严禁地方").hits] == [
+        "禁地方"
+    ]
+
+    scanner3 = CompiledScanner.from_plan(
+        plan,
+        script_mode="off",
+        segmenter=short_segmenter,
+        zh_boundary_max_len=3,
+    )
+    assert scanner3.scan_text("严禁地方").hits == []
+
+
+def test_zh_boundary_fail_fast_validation(tmp_path: Path) -> None:
+    _make_workspace(
+        tmp_path,
+        {"a.json": _lexicon("lexicon:a", [{"term": "甲"}])},
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+
+    with pytest.raises(ValueError):
+        CompiledScanner.from_plan(
+            plan, script_mode="off", zh_boundary_mode="strict"
+        )
+    with pytest.raises(ValueError):
+        CompiledScanner.from_plan(
+            plan, script_mode="off", zh_boundary_max_len=0
+        )
+    with pytest.raises(ValueError):
+        CompiledScanner.from_plan(
+            plan, script_mode="off", zh_boundary_max_len=-1
+        )
+    with pytest.raises(ValueError):
+        CompiledScanner.from_plan(
+            plan, script_mode="off", zh_boundary_max_len=True
+        )
+    with pytest.raises(FileNotFoundError):
+        CompiledScanner.from_plan(
+            plan,
+            script_mode="off",
+            boundary_dict_path=tmp_path / "missing.txt",
+        )
+
+
+def test_zh_boundary_fail_open_on_empty_segmenter(
+    tmp_path: Path,
+) -> None:
+    _make_workspace(
+        tmp_path,
+        {"a.json": _lexicon("lexicon:a", [{"term": "禁地"}])},
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+
+    scanner = CompiledScanner.from_plan(
+        plan, script_mode="off", segmenter=lambda s: []
+    )
+    assert [h.term for h in scanner.scan_text("闯入禁地").hits] == [
+        "禁地"
+    ]
+
+    scanner2 = CompiledScanner.from_plan(
+        plan,
+        script_mode="off",
+        segmenter=lambda s: [(-1, 2), (10, 20)],
+    )
+    assert [h.term for h in scanner2.scan_text("闯入禁地").hits] == [
+        "禁地"
+    ]
+
+
+def test_zh_boundary_fail_open_on_partial_segmenter_coverage(
+    tmp_path: Path,
+) -> None:
+    _make_workspace(
+        tmp_path,
+        {"a.json": _lexicon("lexicon:a", [{"term": "禁地"}])},
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+
+    partial = CompiledScanner.from_plan(
+        plan, script_mode="off", segmenter=lambda s: [(0, 2)]
+    )
+    # Hit at [3, 5) is uncovered by [(0, 2)] -> fail-open, must not be dropped.
+    assert [h.term for h in partial.scan_text("他闯入禁地做了坏事").hits] == [
+        "禁地"
+    ]
+    # Hit at [1, 3) is only half-covered by [(0, 2)] -> fail-open.
+    assert [h.term for h in partial.scan_text("严禁地方").hits] == ["禁地"]
+
+    full = CompiledScanner.from_plan(
+        plan, script_mode="off", segmenter=lambda s: [(0, 2), (2, 4)]
+    )
+    assert full.scan_text("严禁地方").hits == []

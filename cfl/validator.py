@@ -22,6 +22,7 @@ from typing import Any
 
 from cfl.ac_automaton import normalize_text_1to1
 from cfl.script_purity import validate_script_purity_data
+from cfl.segmenter import is_pure_cjk
 
 __all__ = [
     "validate_repository",
@@ -29,6 +30,7 @@ __all__ = [
     "validate_rule_data",
     "validate_script_purity_document",
     "validate_common_words_text",
+    "validate_boundary_dict_text",
     "validate_asset_bytes",
 ]
 
@@ -572,6 +574,63 @@ def validate_common_words_text(
     return []
 
 
+def validate_boundary_dict_text(
+    text: Any, *, source: str = "<zh_boundary_dict>"
+) -> list[str]:
+    """Validate the plain-text boundary dictionary; never raises.
+
+    Every non-blank, non-comment line must be a pure-CJK word of 2 or 3
+    characters with no surrounding whitespace and no normalized duplicate.
+    """
+
+    if not isinstance(text, str):
+        return [f"{source}: must be a string"]
+
+    errors: list[str] = []
+    seen: dict[str, int] = {}
+    seen_word_lines = 0
+
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        if line.lstrip().startswith("#"):
+            continue
+
+        seen_word_lines += 1
+
+        if line != line.strip():
+            errors.append(
+                f"{source}: line {lineno}: word {line!r} must not have "
+                "leading or trailing whitespace"
+            )
+            continue
+
+        if not is_pure_cjk(line):
+            errors.append(
+                f"{source}: line {lineno}: word {line!r} must be pure CJK"
+            )
+
+        if not 2 <= len(line) <= 3:
+            errors.append(
+                f"{source}: line {lineno}: word {line!r} length must be 2 or "
+                f"3, got {len(line)}"
+            )
+
+        normalized = normalize_text_1to1(line)
+        if normalized in seen:
+            errors.append(
+                f"{source}: line {lineno}: duplicate word {line!r} "
+                f"(first seen at line {seen[normalized]})"
+            )
+        else:
+            seen[normalized] = lineno
+
+    if seen_word_lines == 0:
+        errors.append(f"{source}: must contain at least one non-comment word")
+
+    return errors
+
+
 def validate_asset_bytes(
     asset_type: str,
     key: str,
@@ -634,6 +693,8 @@ def validate_asset_bytes(
             return validate_script_purity_document(data, source=source)
         if key == "common_words_zh":
             return validate_common_words_text(text, source=source)
+        if key == "zh_boundary_dict":
+            return validate_boundary_dict_text(text, source=source)
         return [f"{source}: unknown common asset key {key!r}"]
 
     return [f"{source}: unknown asset_type {asset_type!r}"]
@@ -755,5 +816,20 @@ def validate_repository(root_dir: Path) -> tuple[list[str], list[str]]:
                     "with lexicon literal entry in "
                     f"{', '.join(sorted(all_lexicon_literals[normalized]))}"
                 )
+
+    boundary_dict_path = root / "common" / "zh_boundary_dict.txt"
+    if boundary_dict_path.exists():
+        try:
+            text = boundary_dict_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            errors.append(
+                f"{boundary_dict_path}: must be valid UTF-8 text: {exc}"
+            )
+        else:
+            errors.extend(
+                validate_boundary_dict_text(
+                    text, source=str(boundary_dict_path)
+                )
+            )
 
     return errors, warnings

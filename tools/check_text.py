@@ -6,7 +6,8 @@ Usage::
     python3 tools/check_text.py <file_or_dir> [--genre <题材>]
         [--rule <rule_key>] [--script-mode zh-Hans|zh-Hant|off]
         [--extra-dir <dir>] [--root <dir>] [--pattern "*.txt"]
-        [--no-style-warnings] [--json]
+        [--no-style-warnings] [--no-zh-boundary]
+        [--zh-boundary-max-len N] [--json]
 
 Exit codes follow the Task 15 spec exactly:
 
@@ -91,6 +92,17 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Disable the built-in style warning lexicon.",
     )
     parser.add_argument(
+        "--no-zh-boundary",
+        action="store_true",
+        help="Disable Chinese word-boundary disambiguation.",
+    )
+    parser.add_argument(
+        "--zh-boundary-max-len",
+        type=int,
+        default=2,
+        help="Max pure-CJK term length for boundary checking (default: 2).",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         dest="as_json",
@@ -132,11 +144,15 @@ def _compile_scanner(args: argparse.Namespace) -> CompiledScanner:
     ):
         raise _CliError(f"genre {args.genre!r} matched no rules")
 
+    root_dict = root / "common" / "zh_boundary_dict.txt"
     try:
         scanner = CompiledScanner.from_plan(
             plan,
             include_style_warnings=not args.no_style_warnings,
             script_mode=args.script_mode,
+            zh_boundary_mode="off" if args.no_zh_boundary else "auto",
+            zh_boundary_max_len=args.zh_boundary_max_len,
+            boundary_dict_path=root_dict if root_dict.is_file() else None,
         )
     except (ValueError, OSError) as exc:
         raise _CliError(f"failed to build scanner: {exc}") from None

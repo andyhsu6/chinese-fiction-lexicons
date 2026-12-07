@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lexicon_key": "lexicon:urban_modern",
   "lexicon_type": "domain",
   "name": "都市现代词库",
@@ -445,7 +445,9 @@
       "category": "职场金融",
       "min_occurrences": 1,
       "note": "改用点卯、签到或画押",
-      "exemptions": [],
+      "exemptions": [
+        "打卡子"
+      ],
       "enabled": true
     },
     {
@@ -1894,6 +1896,87 @@
       "category": "城市居住",
       "min_occurrences": 1,
       "note": "改用新葺、雕饰齐备",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "打电话",
+      "match_mode": "literal",
+      "category": "电子通讯",
+      "min_occurrences": 1,
+      "note": "现代通讯动作，古风可改用传信、遣人通禀",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "电话机",
+      "match_mode": "literal",
+      "category": "电子通讯",
+      "min_occurrences": 1,
+      "note": "现代通讯器具，古风可改用传音器物或书信往来",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "电话铃",
+      "match_mode": "literal",
+      "category": "电子通讯",
+      "min_occurrences": 1,
+      "note": "现代通讯声响，古风可改用铜铃、门环叩击",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "地铁站",
+      "match_mode": "literal",
+      "category": "现代交通",
+      "min_occurrences": 1,
+      "note": "现代轨道交通站点，古风可改用渡口、车马行",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "飞机场",
+      "match_mode": "literal",
+      "category": "现代交通",
+      "min_occurrences": 1,
+      "note": "现代航空起降场，古风可改用驿站、校场",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "电冰箱",
+      "match_mode": "literal",
+      "category": "生活器具",
+      "min_occurrences": 1,
+      "note": "现代制冷家电，古风可改用冰窖、冰鉴",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "空调器",
+      "match_mode": "literal",
+      "category": "生活器具",
+      "min_occurrences": 1,
+      "note": "现代温控家电，古风可改用冰盆、炭炉",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "门诊部",
+      "match_mode": "literal",
+      "category": "现代医疗教育",
+      "min_occurrences": 1,
+      "note": "现代医院诊治部门，古风可改用医馆、药铺",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "基金会",
+      "match_mode": "literal",
+      "category": "职场金融",
+      "min_occurrences": 1,
+      "note": "现代慈善或金融组织，古风可改用善堂、义庄、钱庄",
       "exemptions": [],
       "enabled": true
     }

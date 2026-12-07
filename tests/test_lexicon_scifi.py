@@ -181,7 +181,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:scifi"
-    assert pack.version == "1.1.0"
+    assert pack.version == "1.1.1"
     assert pack.name == "科幻词库"
     assert pack.description
 
@@ -317,3 +317,14 @@ def test_configured_exemption_suppresses_modern_usage(
         ).hits
     }
     assert {"奇点", "低温冷冻"} <= fired
+
+
+def test_modern_collocation_exemption_aircraft_carrier(
+    scanner: CompiledScanner,
+) -> None:
+    # ``母舰`` inside the real-world ``航空母舰`` compound must not trigger.
+    assert scanner.scan_text("海军航空母舰编队出海演训。").hits == []
+
+    # The standalone sci-fi sense still fires.
+    fired = {hit.term for hit in scanner.scan_text("外星母舰降临近地轨道。").hits}
+    assert {"母舰"} <= fired

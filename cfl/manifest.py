@@ -186,6 +186,18 @@ def build_manifest(
             "sha256": sha256_file(common_words_path),
         }
 
+    boundary_dict_path = root / "common" / "zh_boundary_dict.txt"
+    if boundary_dict_path.is_file():
+        version, word_count = parse_common_words_meta(
+            boundary_dict_path, "1.0.0"
+        )
+        common["zh_boundary_dict"] = {
+            "path": _relative_posix(boundary_dict_path, root),
+            "version": version,
+            "word_count": word_count,
+            "sha256": sha256_file(boundary_dict_path),
+        }
+
     return {
         "schema_version": _SCHEMA_VERSION,
         "package_version": package_version,
@@ -503,7 +515,7 @@ def _read_local_version(
 ) -> str | None:
     """Best-effort version extraction; corrupt local files yield ``None``."""
 
-    if asset_type == "common" and key == "common_words_zh":
+    if asset_type == "common" and key in ("common_words_zh", "zh_boundary_dict"):
         try:
             version, _ = parse_common_words_meta(path, "")
         except (OSError, UnicodeDecodeError):

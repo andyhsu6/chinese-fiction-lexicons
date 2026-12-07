@@ -172,7 +172,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:urban_modern"
-    assert pack.version == "1.1.0"
+    assert pack.version == "1.1.1"
     assert pack.name == "都市现代词库"
     assert pack.description
 
@@ -422,3 +422,40 @@ def test_classical_boundary_probes_have_no_hits(
     report = scanner.scan_text(text)
     assert report.hits == []
     assert report.warnings == []
+
+
+def test_classical_cross_boundary_and_dakazi_exemptions(
+    scanner: CompiledScanner,
+) -> None:
+    # ``手机`` is suppressed by Chinese word-boundary disambiguation inside
+    # ``下手机会``; ``打卡`` is exempted inside the classical ``打卡子``.
+    assert scanner.scan_text("他伸手接住，下手机会稍纵即逝。").hits == []
+    assert scanner.scan_text("官兵在关口打卡子查验路引。").hits == []
+
+    # Genuine urban usage still fires.
+    fired = {
+        hit.term for hit in scanner.scan_text("他掏出手机刷了打卡记录。").hits
+    }
+    assert {"手机", "打卡"} <= fired
+
+
+def test_three_char_anachronism_compounds_not_swallowed_by_boundary_dict(
+    scanner: CompiledScanner,
+) -> None:
+    text = (
+        "他给师弟打电话，走出地铁站直奔飞机场；"
+        "屋里摆着电冰箱、空调器和电话机，电话铃响个不停，"
+        "他刚从门诊部和基金会回来。"
+    )
+    fired = {hit.term for hit in scanner.scan_text(text).hits}
+    assert {
+        "打电话",
+        "地铁站",
+        "飞机场",
+        "电冰箱",
+        "空调器",
+        "电话机",
+        "电话铃",
+        "门诊部",
+        "基金会",
+    } <= fired

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lexicon_key": "lexicon:scifi",
   "lexicon_type": "domain",
   "name": "科幻词库",
@@ -243,7 +243,9 @@
       "category": "星际航行",
       "min_occurrences": 1,
       "note": "搭载子舰的大型舰船，可改为“旗舰母船”“运载母船”等",
-      "exemptions": [],
+      "exemptions": [
+        "航空母舰"
+      ],
       "enabled": true
     },
     {

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-06T04:09:15Z",
+  "generated_at": "2026-12-07T13:28:58Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -13,19 +13,19 @@
     },
     "lexicon:historical": {
       "path": "lexicons/historical.json",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "历史古风词库",
-      "term_count": 237,
-      "sha256": "610899d4fcf075ceac62c5efae1943d0ca132cd57c7b56ddbc2a2c6aabd98168"
+      "term_count": 242,
+      "sha256": "03403ffc4a43e79151c183730b71a1d5088b3fff66ddda8828ba038a8f4f7167"
     },
     "lexicon:scifi": {
       "path": "lexicons/scifi.json",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "科幻词库",
       "term_count": 171,
-      "sha256": "a6356bb0d747a17d96aeddef8b0a3a7828ec1e548c75f99bba4df05d272969c4"
+      "sha256": "feb3d5e4b9a486e1fc103b223d308b57813d36a9ddc333a7d61a93ddc80b2827"
     },
     "lexicon:style_warnings": {
       "path": "lexicons/style_warnings.json",
@@ -45,35 +45,35 @@
     },
     "lexicon:urban_modern": {
       "path": "lexicons/urban_modern.json",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "都市现代词库",
-      "term_count": 210,
-      "sha256": "ee0dc0508d5ef74b9455c391cabf9f4d9dfa2a1f83b979701d12dc15d20c2fb2"
+      "term_count": 219,
+      "sha256": "88f724b1a39b084b8ed0330c5d9b6048480cb9299a67f79fe9f18ee73498c449"
     },
     "lexicon:wuxia": {
       "path": "lexicons/wuxia.json",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "武侠词库",
       "term_count": 149,
-      "sha256": "409f9696e04b6685865fd1b42330f2bac57ec38a8322fceb07f128baa48297fc"
+      "sha256": "64be1aa68e1262b99dc925091df5250d8157535e28ee75745f4c792fde2d3d04"
     },
     "lexicon:xianxia": {
       "path": "lexicons/xianxia.json",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "修仙/仙侠词库",
       "term_count": 168,
-      "sha256": "9d892b8fb540013133c2f9fb0ec342829c068aeda1671f2da64ff7fd3b104eb0"
+      "sha256": "47276c930490a23a284b6a8ca25e236a42edb79a39ada42f53bed6e5017a59b7"
     },
     "lexicon:xuanhuan": {
       "path": "lexicons/xuanhuan.json",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "玄幻/西幻词库",
       "term_count": 148,
-      "sha256": "bf502f17b9607cc4aea5f9ce463c00498bfc1e5f0ac88c005437922659661ad6"
+      "sha256": "a73ae41560d716ba6d5847c148dd7f424ad8f82359e3c31dd94f32e93f5aba5e"
     }
   },
   "rules": {
@@ -136,6 +136,12 @@
       "version": "1.1.0",
       "word_count": 4270,
       "sha256": "43e2234068843bee63077e72a47d7edacbbe488151f2ad24d898dc7af1a27ef0"
+    },
+    "zh_boundary_dict": {
+      "path": "common/zh_boundary_dict.txt",
+      "version": "1.0.0",
+      "word_count": 40000,
+      "sha256": "442509e6523a19971de01db2c8722d10522949e015353e018608312ffbdba795"
     }
   }
 }
