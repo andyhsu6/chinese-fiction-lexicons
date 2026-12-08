@@ -579,8 +579,11 @@ def validate_boundary_dict_text(
 ) -> list[str]:
     """Validate the plain-text boundary dictionary; never raises.
 
-    Every non-blank, non-comment line must be a pure-CJK word of 2 or 3
-    characters with no surrounding whitespace and no normalized duplicate.
+    Accepted line formats are ``<word>`` (legacy) and ``<word> <freq>`` where
+    ``freq`` is a canonical positive integer separated by a single ASCII
+    space.  Every non-blank, non-comment line must carry a pure-CJK word of 2
+    or 3 characters with no surrounding whitespace and no normalized
+    duplicate.
     """
 
     if not isinstance(text, str):
@@ -590,7 +593,9 @@ def validate_boundary_dict_text(
     seen: dict[str, int] = {}
     seen_word_lines = 0
 
-    for lineno, line in enumerate(text.splitlines(), start=1):
+    normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    for lineno, line in enumerate(normalized_text.split("\n"), start=1):
         if not line.strip():
             continue
         if line.lstrip().startswith("#"):
@@ -605,21 +610,55 @@ def validate_boundary_dict_text(
             )
             continue
 
-        if not is_pure_cjk(line):
+        parts = line.split(" ")
+        if len(parts) == 1:
+            word = parts[0]
+            if any(ch.isspace() for ch in word):
+                errors.append(
+                    f"{source}: line {lineno}: word {line!r} must be "
+                    "'<word>' or '<word> <freq>'"
+                )
+                continue
+        elif len(parts) == 2:
+            word, freq_raw = parts[0], parts[1]
+            if any(ch.isspace() for ch in word):
+                errors.append(
+                    f"{source}: line {lineno}: word {line!r} must be "
+                    "'<word>' or '<word> <freq>'"
+                )
+                continue
+            if not (
+                freq_raw.isascii()
+                and freq_raw.isdigit()
+                and not freq_raw.startswith("0")
+            ):
+                errors.append(
+                    f"{source}: line {lineno}: freq {freq_raw!r} must be a "
+                    "canonical positive integer"
+                )
+                continue
+        else:
             errors.append(
-                f"{source}: line {lineno}: word {line!r} must be pure CJK"
+                f"{source}: line {lineno}: word {line!r} must be "
+                "'<word>' or '<word> <freq>'"
+            )
+            continue
+
+        if not is_pure_cjk(word):
+            errors.append(
+                f"{source}: line {lineno}: word {word!r} must be pure CJK"
             )
 
-        if not 2 <= len(line) <= 3:
+        if not 2 <= len(word) <= 3:
             errors.append(
-                f"{source}: line {lineno}: word {line!r} length must be 2 or "
-                f"3, got {len(line)}"
+                f"{source}: line {lineno}: word {word!r} length must be 2 or "
+                f"3, got {len(word)}"
             )
 
-        normalized = normalize_text_1to1(line)
+        normalized = normalize_text_1to1(word)
         if normalized in seen:
             errors.append(
-                f"{source}: line {lineno}: duplicate word {line!r} "
+                f"{source}: line {lineno}: duplicate word {word!r} "
                 f"(first seen at line {seen[normalized]})"
             )
         else:

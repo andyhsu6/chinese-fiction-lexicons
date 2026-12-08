@@ -412,6 +412,30 @@ def test_validate_boundary_dict_text_rules() -> None:
     assert validate_boundary_dict_text("# version: 1.0.0\n严禁 \n")
     assert validate_boundary_dict_text("# version: 1.0.0\n严禁\n严禁\n")
 
+    assert (
+        validate_boundary_dict_text(
+            "# version: 1.1.0\n离开 7600\n开荒 99\n地方官 12\n"
+        )
+        == []
+    )
+    assert (
+        validate_boundary_dict_text(
+            "# version: 1.1.0\n离开 7600\n严禁\n"
+        )
+        == []
+    )
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 0\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 007\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 -3\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 1.5\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 abc\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开  7600\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开\t7600\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开\u30007600\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开\u2028地方\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 7600 extra\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 7600\n离开 10\n")
+
 
 def test_boundary_dict_allows_domain_lexicon_overlap(tmp_path: Path) -> None:
     root = make_repo(
