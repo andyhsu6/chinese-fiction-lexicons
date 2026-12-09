@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "rule_key": "rule:urban",
   "name": "都市禁词规则",
   "description": "都市现代题材跨题材防串味与战力尺度约束",
@@ -33,10 +33,6 @@
     },
     {
       "lexicon_key": "lexicon:historical",
-      "mode": "warning_only"
-    },
-    {
-      "lexicon_key": "lexicon:tcm",
       "mode": "warning_only"
     }
   ],

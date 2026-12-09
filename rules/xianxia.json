@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "rule_key": "rule:xianxia",
   "name": "修仙禁词规则",
   "description": "修仙仙侠题材跨题材防串味约束",
@@ -26,10 +26,6 @@
     {
       "lexicon_key": "lexicon:gamelit",
       "mode": "hard_ban"
-    },
-    {
-      "lexicon_key": "lexicon:tcm",
-      "mode": "warning_only"
     }
   ],
   "allow_refs": [

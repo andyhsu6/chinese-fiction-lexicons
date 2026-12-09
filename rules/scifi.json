@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "rule_key": "rule:scifi",
   "name": "科幻禁词规则",
   "description": "科幻题材跨题材防串味约束",
@@ -30,10 +30,6 @@
     },
     {
       "lexicon_key": "lexicon:gamelit",
-      "mode": "warning_only"
-    },
-    {
-      "lexicon_key": "lexicon:tcm",
       "mode": "warning_only"
     }
   ],

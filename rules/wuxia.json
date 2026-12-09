@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "rule_key": "rule:wuxia",
   "name": "武侠禁词规则",
   "description": "传统武侠题材跨题材防串味与战力尺度约束",
@@ -30,10 +30,6 @@
     {
       "lexicon_key": "lexicon:gamelit",
       "mode": "hard_ban"
-    },
-    {
-      "lexicon_key": "lexicon:tcm",
-      "mode": "warning_only"
     }
   ],
   "allow_refs": [
@@ -78,5 +74,29 @@
       "note": "传统武侠避免虚空或星辰级夸张描写"
     }
   ],
-  "exemptions": []
+  "exemptions": [
+    "禁地",
+    "山门",
+    "外门弟子",
+    "内门弟子",
+    "亲传弟子",
+    "藏经阁",
+    "执法堂",
+    "戒律堂",
+    "太上长老",
+    "阵法",
+    "炼丹",
+    "丹药",
+    "丹房",
+    "傀儡",
+    "坐化",
+    "羽化",
+    "心魔",
+    "剑诀",
+    "剑罡",
+    "剑芒",
+    "参悟",
+    "气海",
+    "辟谷"
+  ]
 }
