@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -166,6 +166,7 @@ class CompiledScanner:
         zh_boundary_mode: str = "auto",
         zh_boundary_max_len: int = 2,
         boundary_dict_path: Path | None = None,
+        boundary_extra_words: Iterable[str] = (),
     ) -> "CompiledScanner":
         if script_mode not in _VALID_SCRIPT_MODES:
             raise ValueError(
@@ -189,12 +190,26 @@ class CompiledScanner:
                 f"expected a positive int"
             )
 
-        if zh_boundary_mode == "off":
-            active_segmenter: Segmenter | None = None
-        elif segmenter is not None:
-            active_segmenter = segmenter
-        else:
-            active_segmenter = get_builtin_segmenter(boundary_dict_path)
+        if isinstance(boundary_extra_words, (str, bytes)):
+            raise TypeError(
+                "boundary_extra_words must be an iterable of str, not str or bytes"
+            )
+        extra_tuple = tuple(boundary_extra_words)
+        for item in extra_tuple:
+            if not isinstance(item, str):
+                raise TypeError(
+                    "boundary_extra_words must contain only str items"
+                )
+
+        if (
+            zh_boundary_mode == "auto"
+            and segmenter is not None
+            and extra_tuple
+        ):
+            raise ValueError(
+                "cannot pass both a custom segmenter and non-empty "
+                "boundary_extra_words"
+            )
 
         if script_mode != "off" and script_maps is None:
             script_maps = load_script_purity_maps()
@@ -204,6 +219,26 @@ class CompiledScanner:
             if script_mode == "zh-Hant" and script_maps is not None
             else None
         )
+
+        if zh_boundary_mode == "off":
+            active_segmenter: Segmenter | None = None
+        elif segmenter is not None:
+            active_segmenter = segmenter
+        else:
+            if fold_map and extra_tuple:
+                effective_extra_words = tuple(
+                    normalize_text_1to1(
+                        word,
+                        char_map=fold_map,
+                        fold_ascii_case=False,
+                    )
+                    for word in extra_tuple
+                )
+            else:
+                effective_extra_words = extra_tuple
+            active_segmenter = get_builtin_segmenter(
+                boundary_dict_path, extra_words=effective_extra_words
+            )
 
         # Hard channel: hard-ban entries plus scale patterns.
         hard = _Channel()

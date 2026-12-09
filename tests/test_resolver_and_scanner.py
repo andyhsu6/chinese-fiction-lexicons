@@ -1088,3 +1088,121 @@ def test_zh_boundary_fail_open_on_partial_segmenter_coverage(
         plan, script_mode="off", segmenter=lambda s: [(0, 2), (2, 4)]
     )
     assert full.scan_text("严禁地方").hits == []
+
+
+def _boundary_fixture(tmp_path: Path):
+    _make_workspace(
+        tmp_path,
+        {"a.json": _lexicon("lexicon:a", [{"term": "开荒"}])},
+        {"r.json": _rule("rule:r", ban_refs=["lexicon:a"])},
+    )
+    bdict = tmp_path / "bdict.txt"
+    bdict.write_text("离开 7600\n开荒 99\n", encoding="utf-8")
+    plan = resolve_rules(
+        LexiconRegistry.from_dirs(tmp_path), rule_keys=["rule:r"]
+    )
+    return plan, bdict
+
+
+def test_zh_boundary_extra_words_suppresses_entity_collision(
+    tmp_path: Path,
+) -> None:
+    plan, bdict = _boundary_fixture(tmp_path)
+
+    baseline = CompiledScanner.from_plan(
+        plan, script_mode="off", boundary_dict_path=bdict
+    )
+    assert [
+        h.term for h in baseline.scan_text("陆开荒年").hits
+    ] == ["开荒"]
+
+    with_extra = CompiledScanner.from_plan(
+        plan,
+        script_mode="off",
+        boundary_dict_path=bdict,
+        boundary_extra_words=["陆开"],
+    )
+    assert with_extra.scan_text("陆开荒年").hits == []
+    assert [h.term for h in with_extra.scan_text("他去开荒").hits] == ["开荒"]
+
+    with_generator = CompiledScanner.from_plan(
+        plan,
+        script_mode="off",
+        boundary_dict_path=bdict,
+        boundary_extra_words=(w for w in ["陆开"]),
+    )
+    assert with_generator.scan_text("陆开荒年").hits == []
+    assert [h.term for h in with_generator.scan_text("他去开荒").hits] == [
+        "开荒"
+    ]
+
+    off_scanner = CompiledScanner.from_plan(
+        plan,
+        script_mode="off",
+        zh_boundary_mode="off",
+        boundary_extra_words=["陆开"],
+    )
+    # Silently ignored when boundary filtering is disabled.
+    assert [h.term for h in off_scanner.scan_text("陆开荒年").hits] == ["开荒"]
+
+    with pytest.raises(TypeError):
+        CompiledScanner.from_plan(
+            plan,
+            script_mode="off",
+            zh_boundary_mode="off",
+            boundary_extra_words="陆开",
+        )
+    with pytest.raises(TypeError):
+        CompiledScanner.from_plan(
+            plan,
+            script_mode="off",
+            zh_boundary_mode="off",
+            boundary_extra_words=[123],
+        )
+
+    def whole(text: str) -> list[tuple[int, int]]:
+        return [(0, len(text))]
+
+    with pytest.raises(ValueError):
+        CompiledScanner.from_plan(
+            plan,
+            script_mode="off",
+            segmenter=whole,
+            boundary_extra_words=["陆开"],
+        )
+    with pytest.raises(ValueError):
+        CompiledScanner.from_plan(
+            plan,
+            script_mode="off",
+            segmenter=whole,
+            boundary_extra_words=["", "  "],
+        )
+
+    # Empty extra words does not conflict with a custom segmenter.
+    combined = CompiledScanner.from_plan(
+        plan,
+        script_mode="off",
+        segmenter=whole,
+        boundary_extra_words=(),
+    )
+    assert isinstance(combined, CompiledScanner)
+
+
+def test_zh_boundary_extra_words_folds_traditional_in_zh_hant_mode(
+    tmp_path: Path,
+) -> None:
+    plan, bdict = _boundary_fixture(tmp_path)
+
+    baseline = CompiledScanner.from_plan(
+        plan, script_mode="zh-Hant", boundary_dict_path=bdict
+    )
+    assert [h.term for h in baseline.scan_text("陸開荒年").hits] == ["开荒"]
+
+    with_extra = CompiledScanner.from_plan(
+        plan,
+        script_mode="zh-Hant",
+        boundary_dict_path=bdict,
+        boundary_extra_words=["陸開"],
+    )
+    assert with_extra.scan_text("陸開荒年").hits == []
+    assert [h.term for h in with_extra.scan_text("他去開荒").hits] == ["开荒"]

@@ -484,3 +484,67 @@ def test_real_repo_urban_cross_boundary_suppression(
             text,
             report.hits,
         )
+
+
+def test_rule_wuxia_boundary_dag_adversarial_regression(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    """DAG-segmentation guard against real boundary-dict false positives.
+
+    The shipped ``common/zh_boundary_dict.txt`` feeds the built-in segmenter so
+    that ``禁地``/``开荒``/``筑基`` are not reported when they only appear as a
+    cross-word substring (``严禁地方``, ``离开荒湖``, ``建筑基础``). Genuine
+    genre terms must still be recalled, and book-level proper nouns can be
+    protected through ``boundary_extra_words``.
+    """
+
+    plan, scanner = _compile(registry, script_maps, "武侠")
+
+    false_positives = [
+        ("严禁地方官吏私自征税", "禁地"),
+        ("他离开荒湖往北走去", "开荒"),
+        ("刚离开荒村不久", "开荒"),
+        ("老夫离开荒庙三年了", "开荒"),
+        ("他们决定离开荒坡", "开荒"),
+        ("建筑基础十分牢固", "筑基"),
+        ("建筑基座已经坍塌", "筑基"),
+    ]
+    for text, forbidden in false_positives:
+        report = scanner.scan_text(text)
+        assert all(hit.term != forbidden for hit in report.hits), (
+            text,
+            forbidden,
+            report.hits,
+        )
+
+    true_positives = [
+        ("他去开荒", {"开荒"}),
+        ("大家一起开荒副本", {"开荒", "副本"}),
+        ("先开荒再建城", {"开荒"}),
+        ("独闯门派禁地", {"禁地"}),
+        ("他在密室闭关筑基", {"筑基"}),
+        ("脑海里响起系统声音", {"系统"}),
+        ("系统提示音突然响起", {"系统提示"}),
+        ("他拿出手机看了一眼", {"手机"}),
+        ("还盯着手表看电视台的新闻", {"手表", "电视台"}),
+        ("他戴着手表", {"手表"}),
+        ("他拿着手表", {"手表"}),
+        ("在手表上", {"手表"}),
+    ]
+    for text, expected_terms in true_positives:
+        report = scanner.scan_text(text)
+        hit_terms = {hit.term for hit in report.hits}
+        assert expected_terms <= hit_terms, (text, expected_terms, report.hits)
+
+    name_text = "陆开荒年出生在北方"
+    default_report = scanner.scan_text(name_text)
+    assert any(hit.term == "开荒" for hit in default_report.hits)
+
+    protected_scanner = CompiledScanner.from_plan(
+        plan,
+        script_mode="zh-Hans",
+        script_maps=script_maps,
+        boundary_extra_words=["陆开"],
+    )
+    protected_report = protected_scanner.scan_text(name_text)
+    assert all(hit.term != "开荒" for hit in protected_report.hits)

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-07T13:28:58Z",
+  "generated_at": "2026-12-09T01:02:26Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -139,9 +139,9 @@
     },
     "zh_boundary_dict": {
       "path": "common/zh_boundary_dict.txt",
-      "version": "1.0.0",
-      "word_count": 40000,
-      "sha256": "442509e6523a19971de01db2c8722d10522949e015353e018608312ffbdba795"
+      "version": "1.1.0",
+      "word_count": 51580,
+      "sha256": "c297a91491548a3fb80b04d2e466e9feae767b5e99dce6a1ea2ffbf4694d6211"
     }
   }
 }

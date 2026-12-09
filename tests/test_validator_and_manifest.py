@@ -405,12 +405,40 @@ def test_validate_boundary_dict_text_rules() -> None:
     assert validate_boundary_dict_text("")
     assert validate_boundary_dict_text("# version: 1.0.0\n\n")
 
-    assert validate_boundary_dict_text("# version: 1.0.0\n禁\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n禁\n") == []
+    assert (
+        validate_boundary_dict_text("# version: 1.1.0\n着 188584\n手表 324\n")
+        == []
+    )
     assert validate_boundary_dict_text("# version: 1.0.0\n狂风暴雨\n")
     assert validate_boundary_dict_text("# version: 1.0.0\n5G\n")
     assert validate_boundary_dict_text("# version: 1.0.0\n 严禁\n")
     assert validate_boundary_dict_text("# version: 1.0.0\n严禁 \n")
     assert validate_boundary_dict_text("# version: 1.0.0\n严禁\n严禁\n")
+
+    assert (
+        validate_boundary_dict_text(
+            "# version: 1.1.0\n离开 7600\n开荒 99\n地方官 12\n"
+        )
+        == []
+    )
+    assert (
+        validate_boundary_dict_text(
+            "# version: 1.1.0\n离开 7600\n严禁\n"
+        )
+        == []
+    )
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 0\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 007\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 -3\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 1.5\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 abc\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开  7600\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开\t7600\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开\u30007600\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开\u2028地方\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 7600 extra\n")
+    assert validate_boundary_dict_text("# version: 1.1.0\n离开 7600\n离开 10\n")
 
 
 def test_boundary_dict_allows_domain_lexicon_overlap(tmp_path: Path) -> None:
@@ -569,7 +597,7 @@ def test_real_manifest_common_assets() -> None:
     b_version, b_word_count = parse_common_words_meta(bdict_path, "0.0.0")
     bdict = common["zh_boundary_dict"]
     assert bdict["path"] == "common/zh_boundary_dict.txt"
-    assert bdict["version"] == b_version == "1.0.0"
+    assert bdict["version"] == b_version == "1.1.0"
     assert bdict["word_count"] == b_word_count
     assert bdict["word_count"] >= 30000
     assert HEX64.match(bdict["sha256"])
@@ -580,6 +608,66 @@ def test_real_manifest_common_assets() -> None:
         "common_words_zh",
         "zh_boundary_dict",
     ]
+
+
+def test_build_boundary_dict_select_and_render_validate() -> None:
+    from tools.build_boundary_dict import (
+        DEFAULT_VERSION,
+        _parse_word_frequencies,
+        _render,
+        _select_top_words,
+    )
+
+    assert DEFAULT_VERSION == "1.1.0"
+
+    _, parsed, eligible = _parse_word_frequencies(
+        "甲甲 inf\n乙乙 nan\n丙丙 0\n丁丁 -5\n离开 7600\n"
+    )
+    assert parsed == {"离开": 7600}
+    assert eligible == 1
+
+    rows = _select_top_words({"离开": 7600, "开荒": 99, "严禁": 0, "地方": 120}, 3)
+    assert rows == [("地方", 120), ("开荒", 99), ("离开", 7600)]
+
+    zero_rows = _select_top_words({"严禁": 0, "地方": -5}, 2)
+    assert zero_rows == [("严禁", 1), ("地方", 1)]
+
+    rendered = _render(
+        rows,
+        version=DEFAULT_VERSION,
+        source="https://example.invalid/dict.txt",
+        date="2026-12-08",
+        top=3,
+    )
+    assert "# version: 1.1.0" in rendered
+    assert "# format: word freq" in rendered
+    assert "离开 7600" in rendered
+    assert validate_boundary_dict_text(rendered) == []
+
+    # Single-character words are kept unconditionally; only 2-3 char words
+    # are truncated to ``top`` by frequency.
+    mixed_rows = _select_top_words(
+        {"着": 188584, "离开": 7600, "开荒": 99, "严禁": 0, "地方": 120}, 3
+    )
+    assert mixed_rows == [
+        ("地方", 120),
+        ("开荒", 99),
+        ("着", 188584),
+        ("离开", 7600),
+    ]
+
+    mixed_rendered = _render(
+        mixed_rows,
+        version=DEFAULT_VERSION,
+        source="https://example.invalid/dict.txt",
+        date="2026-12-08",
+        top=3,
+    )
+    assert (
+        "# filter: pure CJK all 1-char + top 3 2-3 char by frequency"
+        in mixed_rendered
+    )
+    assert validate_boundary_dict_text(mixed_rendered) == []
 
 
 def test_real_manifest_check_passes() -> None:

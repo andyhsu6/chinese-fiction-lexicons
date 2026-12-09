@@ -8,9 +8,10 @@ Usage::
 
 Without ``--input`` the word-frequency list is downloaded from
 *--source-url* (jieba's ``dict.txt`` by default); pass ``--input`` for a fully
-offline, reproducible build. Only pure-CJK words of 2-3 characters survive the
-filter, which keeps single characters and long idioms out of the boundary set.
-Only the Python standard library is used.
+offline, reproducible build. Every pure-CJK single-character word frequency is
+kept, plus the top ``--top`` 2-3 character words by frequency; words of 4 or
+more characters (idioms/compounds) are filtered out. Only the Python standard
+library is used.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import math
 import sys
 import urllib.request
 from pathlib import Path
@@ -34,7 +36,7 @@ DEFAULT_SOURCE_URL = (
 )
 DEFAULT_OUTPUT = _REPO_ROOT / "common" / "zh_boundary_dict.txt"
 DEFAULT_TOP = 40000
-DEFAULT_VERSION = "1.0.0"
+DEFAULT_VERSION = "1.1.0"
 
 _PRESENT_WORDS = ("严禁", "地方", "门禁", "软禁", "监禁", "违禁", "查禁")
 _ABSENT_WORDS = ("狂风暴雨", "八仙过海")
@@ -56,7 +58,8 @@ def _parse_word_frequencies(text: str) -> tuple[int, dict[str, float], int]:
 
     ``freqs`` is keyed by normalized word and keeps the maximum frequency seen,
     so normalization-induced duplicates collapse to their strongest entry.
-    ``eligible`` counts the lines that pass the pure-CJK 2-3 character filter.
+    ``eligible`` counts the lines that pass the pure-CJK 1-3 character filter
+    (single characters plus 2-3 character words; long idioms are excluded).
     """
 
     raw_lines = 0
@@ -79,8 +82,11 @@ def _parse_word_frequencies(text: str) -> tuple[int, dict[str, float], int]:
             except ValueError:
                 continue
 
+        if not math.isfinite(freq) or freq <= 0:
+            continue
+
         word = normalize_text_1to1(parts[0])
-        if not is_pure_cjk(word) or not 2 <= len(word) <= 3:
+        if not is_pure_cjk(word) or not 1 <= len(word) <= 3:
             continue
 
         eligible += 1
@@ -89,11 +95,28 @@ def _parse_word_frequencies(text: str) -> tuple[int, dict[str, float], int]:
     return raw_lines, freqs, eligible
 
 
-def _select_top_words(freqs: dict[str, float], top: int) -> list[str]:
-    """Return the top *top* words by frequency, sorted lexicographically."""
+def _select_top_words(freqs: dict[str, float], top: int) -> list[tuple[str, int]]:
+    """Return kept words as ``(word, freq)`` pairs.
 
-    ranked = sorted(freqs.items(), key=lambda item: (-item[1], item[0]))
-    return sorted(word for word, _ in ranked[:top])
+    Every single-character word (``len(word) == 1``) is kept unconditionally;
+    2-3 character words are ranked by ``(-freq, word)`` and truncated to *top*.
+    The merged set is re-sorted by word (ascending) so the output stays
+    deterministic. Frequencies are floored to at least 1 because the
+    dictionary format requires positive integers.
+    """
+
+    single_chars = [
+        (word, freq) for word, freq in freqs.items() if len(word) == 1
+    ]
+    multi_chars = [
+        (word, freq) for word, freq in freqs.items() if 2 <= len(word) <= 3
+    ]
+    ranked = sorted(multi_chars, key=lambda item: (-item[1], item[0]))
+    kept = single_chars + ranked[:top]
+    return [
+        (word, max(int(freq), 1))
+        for word, freq in sorted(kept, key=lambda item: item[0])
+    ]
 
 
 def _load_lexicon_2char_literals() -> set[str]:
@@ -123,18 +146,21 @@ def _load_lexicon_2char_literals() -> set[str]:
     return literals
 
 
-def _render(words: list[str], *, version: str, source: str, date: str, top: int) -> str:
+def _render(
+    words: list[tuple[str, int]], *, version: str, source: str, date: str, top: int
+) -> str:
     lines = [
         f"# version: {version}",
+        "# format: word freq",
         f"# source: {source}",
         "# license: MIT (fxsjy/jieba)",
         f"# generated_at: {date}",
         (
-            f"# filter: pure CJK 2-3 char top {top} by frequency "
-            "(excludes 1-char and >=4-char idioms)"
+            f"# filter: pure CJK all 1-char + top {top} 2-3 char by frequency "
+            "(excludes >=4-char idioms)"
         ),
     ]
-    lines.extend(words)
+    lines.extend(f"{word} {freq}" for word, freq in words)
     return "\n".join(lines) + "\n"
 
 
@@ -207,17 +233,19 @@ def main(argv: list[str] | None = None) -> int:
         handle.write(payload)
 
     builtin_2char = _load_lexicon_2char_literals()
-    overlap = sorted(builtin_2char.intersection(words))
+    word_set = {word for word, _ in words}
+    overlap = sorted(builtin_2char.intersection(word_set))
 
     print(f"raw_lines: {raw_lines}")
-    print(f"eligible_2_3_cjk: {eligible}")
+    print(f"eligible_1_3_cjk: {eligible}")
     print(f"kept_count: {len(words)}")
+    print(f"kept_1_char: {sum(1 for word, _ in words if len(word) == 1)}")
+    print(f"kept_2_3_char: {sum(1 for word, _ in words if 2 <= len(word) <= 3)}")
     print(f"output_path: {args.output}")
     print(f"overlap_with_builtin_2char_literals: {len(overlap)}")
     if overlap:
         print(f"overlap_sample: {' '.join(overlap[:20])}")
 
-    word_set = set(words)
     present = [word for word in _PRESENT_WORDS if word in word_set]
     absent = [word for word in _ABSENT_WORDS if word not in word_set]
     print(f"spot_check_present: {' '.join(present) or '-'}")
