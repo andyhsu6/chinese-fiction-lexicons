@@ -226,3 +226,27 @@ def test_get_builtin_segmenter_extra_words_does_not_pollute_cache(
             get_builtin_segmenter(
                 tmp_path / "nonexistent.txt", extra_words=bad_extras
             )
+
+
+def test_builtin_segmenter_single_char_freq_resolves_function_word_collision() -> (
+    None
+):
+    # A high-frequency single char ``着`` beats the cross-boundary word
+    # ``着手``, so ``手表`` is segmented correctly instead of ``着手``.
+    seg_with_1char = BuiltinZhSegmenter(
+        {"着": 188584, "表": 6017, "着手": 1241, "手表": 324},
+        max_word_len=2,
+    )
+    assert seg_with_1char("盯着手表") == [(0, 1), (1, 2), (2, 4)]
+
+    # Without the single-char frequencies the DAG prefers ``着手``.
+    seg_no_1char = BuiltinZhSegmenter(
+        {"着手": 1241, "手表": 324}, max_word_len=2
+    )
+    assert seg_no_1char("盯着手表") == [(0, 1), (1, 3), (3, 4)]
+
+    # Pure single-char base dictionary plus a 2-char extra word still works.
+    seg_extra = BuiltinZhSegmenter(
+        {"着": 188584}, max_word_len=1, extra_words=["荒湖"]
+    )
+    assert seg_extra("着荒湖") == [(0, 1), (1, 3)]

@@ -202,7 +202,7 @@ class BuiltinZhSegmenter:
         base_words = {
             word: freq
             for word, freq in raw_freqs.items()
-            if 2 <= len(word) <= max_word_len_cap
+            if 1 <= len(word) <= max_word_len_cap
         }
         self._base_max_word_len = max((len(word) for word in base_words), default=0)
 
@@ -271,7 +271,7 @@ class BuiltinZhSegmenter:
         extra_max = self._extra_max_word_len
 
         for i in range(m - 1, -1, -1):
-            best_score = oov_logp + dp[i + 1][0]
+            best_score = log_map.get(run[i], oov_logp) + dp[i + 1][0]
             best_end = i + 1
             rem = m - i
             lim = base_max if base_max < rem else rem

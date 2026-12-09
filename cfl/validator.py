@@ -581,9 +581,11 @@ def validate_boundary_dict_text(
 
     Accepted line formats are ``<word>`` (legacy) and ``<word> <freq>`` where
     ``freq`` is a canonical positive integer separated by a single ASCII
-    space.  Every non-blank, non-comment line must carry a pure-CJK word of 2
-    or 3 characters with no surrounding whitespace and no normalized
-    duplicate.
+    space.  Every non-blank, non-comment line must carry a pure-CJK word of 1
+    to 3 characters with no surrounding whitespace and no normalized
+    duplicate.  Single-character word frequencies are supported alongside
+    2-3 character words; words of 4 or more characters (idioms/compounds) are
+    still rejected.
     """
 
     if not isinstance(text, str):
@@ -649,9 +651,9 @@ def validate_boundary_dict_text(
                 f"{source}: line {lineno}: word {word!r} must be pure CJK"
             )
 
-        if not 2 <= len(word) <= 3:
+        if not 1 <= len(word) <= 3:
             errors.append(
-                f"{source}: line {lineno}: word {word!r} length must be 2 or "
+                f"{source}: line {lineno}: word {word!r} length must be 1 to "
                 f"3, got {len(word)}"
             )
 
