@@ -40,8 +40,6 @@ REQUIRED_TERMS = {
     "足三里穴",
     "气滞血瘀证",
     "脾胃气虚证",
-    "阴阳",
-    "五行",
     "伤寒论",
     "辨证",
     "四君子汤",
@@ -80,7 +78,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:tcm"
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.1.0"
     assert pack.name == "中医中药词库"
     assert pack.description
     assert pack.exemptions == ()
@@ -115,6 +113,53 @@ def test_entry_quality(pack) -> None:
 def test_required_terms_present(pack) -> None:
     terms = {entry.term for entry in pack.entries}
     assert REQUIRED_TERMS <= terms
+
+
+REMOVED_EVERYDAY_AND_CULTURAL_TERMS = {
+    # 日常食材/动植物/器物
+    "山楂",
+    "木瓜",
+    "杏仁",
+    "槟榔",
+    "牡蛎",
+    "百合",
+    "菊花",
+    "薄荷",
+    "蜈蚣",
+    "丁香",
+    "沉香",
+    "朱砂",
+    "琥珀",
+    "石膏",
+    "磁石",
+    "饴糖",
+    "龙骨",
+    # 泛文化/武侠/通用医疗/地名
+    "阴阳",
+    "五行",
+    "正气",
+    "邪气",
+    "常山",
+    "内伤",
+    "命门",
+    "开窍",
+    "养生",
+    "病因",
+    "脉动",
+    "药材",
+    "药方",
+    "汤药",
+    "气血",
+    "经脉",
+    "经络",
+}
+
+
+def test_removed_everyday_and_cultural_terms_absent(pack) -> None:
+    assert len(REMOVED_EVERYDAY_AND_CULTURAL_TERMS) == 34
+    terms = {entry.term for entry in pack.entries}
+    assert REMOVED_EVERYDAY_AND_CULTURAL_TERMS.isdisjoint(terms)
+    assert len(pack.entries) == 3461
 
 
 def test_no_overlap_with_common_words_or_other_lexicons(pack) -> None:
@@ -264,22 +309,47 @@ def test_zero_false_positives_on_non_tcm_text(
     assert report.warnings == []
 
 
-def test_rule_is_warning_only_in_urban_genre() -> None:
+@pytest.mark.parametrize("genre", ["都市", "武侠"])
+def test_tcm_unbound_by_default_and_opt_in_warning_works(genre: str) -> None:
     registry = LexiconRegistry.from_dirs(REPO_ROOT)
-    plan = resolve_rules(registry, genre="都市")
-    assert "rule:urban" in plan.applied_rules
-    assert plan.effective_ban_refs["lexicon:tcm"] == "warning_only"
 
-    scanner = CompiledScanner.from_plan(
-        plan, include_style_warnings=False, script_mode="off"
+    # By default the TCM lexicon is neither banned nor allowed for these genres.
+    default_plan = resolve_rules(registry, genre=genre)
+    assert "lexicon:tcm" not in default_plan.effective_ban_refs
+
+    default_scanner = CompiledScanner.from_plan(
+        default_plan, include_style_warnings=False, script_mode="off"
     )
-    report = scanner.scan_text("他抓起黄芪，忽然感知到一缕灵气。")
+    default_report = default_scanner.scan_text(
+        "他抓起黄芪，忽然感知到一缕灵气。"
+    )
+    default_hits = {hit.term for hit in default_report.hits}
+    default_warnings = {warning.term for warning in default_report.warnings}
+    assert "灵气" in default_hits
+    assert "黄芪" not in default_warnings
+    assert "黄芪" not in default_hits
 
-    hit_terms = {hit.term for hit in report.hits}
-    warning_terms = {warning.term for warning in report.warnings}
-    assert "灵气" in hit_terms
-    assert "黄芪" in warning_terms
-    assert "黄芪" not in hit_terms
+    # Opting in with warning_only makes TCM terms warnings, not hard hits.
+    opt_in_plan = resolve_rules(
+        registry,
+        genre=genre,
+        extra_ban_refs=[{"lexicon_key": "lexicon:tcm", "mode": "warning_only"}],
+    )
+    assert opt_in_plan.effective_ban_refs["lexicon:tcm"] == "warning_only"
+
+    opt_in_scanner = CompiledScanner.from_plan(
+        opt_in_plan, include_style_warnings=False, script_mode="off"
+    )
+    opt_in_report = opt_in_scanner.scan_text(
+        "他抓起黄芪，又按压足三里穴，忽然感知到一缕灵气。"
+    )
+    opt_in_hits = {hit.term for hit in opt_in_report.hits}
+    opt_in_warnings = {warning.term for warning in opt_in_report.warnings}
+    assert "灵气" in opt_in_hits
+    assert "黄芪" in opt_in_warnings
+    assert "足三里穴" in opt_in_warnings
+    assert "黄芪" not in opt_in_hits
+    assert "足三里穴" not in opt_in_hits
 
 
 def test_compound_genre_applies_tcm_and_urban_rules() -> None:

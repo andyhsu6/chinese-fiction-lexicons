@@ -1,21 +1,12 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "lexicon_key": "lexicon:tcm",
   "lexicon_type": "domain",
   "name": "中医中药词库",
   "description": "中医中药题材高辨识度特征词（中药本草、方剂成药、针灸经络、证候病机、诊法脉象、医理治法、医籍医史）",
   "exemptions": [],
   "entries": [
-    {
-      "term": "丁香",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
     {
       "term": "三七",
       "match_mode": "literal",
@@ -422,15 +413,6 @@
       "enabled": true
     },
     {
-      "term": "山楂",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "山茱萸",
       "match_mode": "literal",
       "category": "中药本草",
@@ -476,15 +458,6 @@
       "enabled": true
     },
     {
-      "term": "常山",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "干姜",
       "match_mode": "literal",
       "category": "中药本草",
@@ -521,15 +494,6 @@
       "enabled": true
     },
     {
-      "term": "木瓜",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "木贼",
       "match_mode": "literal",
       "category": "中药本草",
@@ -549,24 +513,6 @@
     },
     {
       "term": "木香",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "朱砂",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "杏仁",
       "match_mode": "literal",
       "category": "中药本草",
       "min_occurrences": 1,
@@ -710,15 +656,6 @@
       "enabled": true
     },
     {
-      "term": "槟榔",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "款冬花",
       "match_mode": "literal",
       "category": "中药本草",
@@ -729,15 +666,6 @@
     },
     {
       "term": "水牛角",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "沉香",
       "match_mode": "literal",
       "category": "中药本草",
       "min_occurrences": 1,
@@ -926,15 +854,6 @@
       "enabled": true
     },
     {
-      "term": "牡蛎",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "牵牛子",
       "match_mode": "literal",
       "category": "中药本草",
@@ -981,15 +900,6 @@
     },
     {
       "term": "珍珠母",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "琥珀",
       "match_mode": "literal",
       "category": "中药本草",
       "min_occurrences": 1,
@@ -1151,15 +1061,6 @@
       "enabled": true
     },
     {
-      "term": "百合",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "益智仁",
       "match_mode": "literal",
       "category": "中药本草",
@@ -1214,15 +1115,6 @@
       "enabled": true
     },
     {
-      "term": "石膏",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "石菖蒲",
       "match_mode": "literal",
       "category": "中药本草",
@@ -1242,15 +1134,6 @@
     },
     {
       "term": "砂仁",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "磁石",
       "match_mode": "literal",
       "category": "中药本草",
       "min_occurrences": 1,
@@ -1583,25 +1466,7 @@
       "enabled": true
     },
     {
-      "term": "药材",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "改用草药、药物等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "莱菔子",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "菊花",
       "match_mode": "literal",
       "category": "中药本草",
       "min_occurrences": 1,
@@ -1673,15 +1538,6 @@
       "enabled": true
     },
     {
-      "term": "薄荷",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "薏苡仁",
       "match_mode": "literal",
       "category": "中药本草",
@@ -1719,15 +1575,6 @@
     },
     {
       "term": "蛇胆",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "蜈蚣",
       "match_mode": "literal",
       "category": "中药本草",
       "min_occurrences": 1,
@@ -2015,15 +1862,6 @@
       "enabled": true
     },
     {
-      "term": "饴糖",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "香薷",
       "match_mode": "literal",
       "category": "中药本草",
@@ -2222,15 +2060,6 @@
       "enabled": true
     },
     {
-      "term": "龙骨",
-      "match_mode": "literal",
-      "category": "中药本草",
-      "min_occurrences": 1,
-      "note": "非中医题材请改用日常草木、食物或泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "七情",
       "match_mode": "literal",
       "category": "医理治法",
@@ -2267,15 +2096,6 @@
       "enabled": true
     },
     {
-      "term": "五行",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "八纲",
       "match_mode": "literal",
       "category": "医理治法",
@@ -2294,25 +2114,7 @@
       "enabled": true
     },
     {
-      "term": "养生",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "养血安神",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "内伤",
       "match_mode": "literal",
       "category": "医理治法",
       "min_occurrences": 1,
@@ -2358,15 +2160,6 @@
     },
     {
       "term": "君臣佐使",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "命门",
       "match_mode": "literal",
       "category": "医理治法",
       "min_occurrences": 1,
@@ -2465,15 +2258,6 @@
       "enabled": true
     },
     {
-      "term": "开窍",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "归经",
       "match_mode": "literal",
       "category": "医理治法",
@@ -2564,15 +2348,6 @@
       "enabled": true
     },
     {
-      "term": "正气",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "气滞",
       "match_mode": "literal",
       "category": "医理治法",
@@ -2583,15 +2358,6 @@
     },
     {
       "term": "气虚",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "气血",
       "match_mode": "literal",
       "category": "医理治法",
       "min_occurrences": 1,
@@ -2632,15 +2398,6 @@
       "category": "医理治法",
       "min_occurrences": 1,
       "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "汤药",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用煎药、药汤等泛称",
       "exemptions": [],
       "enabled": true
     },
@@ -2852,15 +2609,6 @@
       "enabled": true
     },
     {
-      "term": "病因",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "病机",
       "match_mode": "literal",
       "category": "医理治法",
@@ -3050,15 +2798,6 @@
       "enabled": true
     },
     {
-      "term": "药方",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用处方、方子等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "营卫",
       "match_mode": "literal",
       "category": "医理治法",
@@ -3140,15 +2879,6 @@
       "enabled": true
     },
     {
-      "term": "邪气",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "阳虚",
       "match_mode": "literal",
       "category": "医理治法",
@@ -3159,15 +2889,6 @@
     },
     {
       "term": "阴虚",
-      "match_mode": "literal",
-      "category": "医理治法",
-      "min_occurrences": 1,
-      "note": "改用养生、调理等泛称",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "阴阳",
       "match_mode": "literal",
       "category": "医理治法",
       "min_occurrences": 1,
@@ -27296,15 +27017,6 @@
       "enabled": true
     },
     {
-      "term": "脉动",
-      "match_mode": "literal",
-      "category": "诊法脉象",
-      "min_occurrences": 1,
-      "note": "改用观察、问诊等日常说法",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
       "term": "脉实",
       "match_mode": "literal",
       "category": "诊法脉象",
@@ -30375,24 +30087,6 @@
     },
     {
       "term": "经筋",
-      "match_mode": "literal",
-      "category": "针灸经络",
-      "min_occurrences": 1,
-      "note": "改用穴位、经络等泛称，或删去具体经脉名",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "经络",
-      "match_mode": "literal",
-      "category": "针灸经络",
-      "min_occurrences": 1,
-      "note": "改用穴位、经络等泛称，或删去具体经脉名",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "经脉",
       "match_mode": "literal",
       "category": "针灸经络",
       "min_occurrences": 1,
