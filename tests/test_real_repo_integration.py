@@ -47,7 +47,6 @@ EXPECTED_BAN_MODES = {
         "lexicon:urban_modern": "hard_ban",
         "lexicon:scifi": "hard_ban",
         "lexicon:gamelit": "hard_ban",
-        "lexicon:tcm": "warning_only",
     },
     "rule:urban": {
         "lexicon:wuxia": "hard_ban",
@@ -56,7 +55,6 @@ EXPECTED_BAN_MODES = {
         "lexicon:scifi": "hard_ban",
         "lexicon:gamelit": "warning_only",
         "lexicon:historical": "warning_only",
-        "lexicon:tcm": "warning_only",
     },
     "rule:historical": {
         "lexicon:urban_modern": "hard_ban",
@@ -65,14 +63,12 @@ EXPECTED_BAN_MODES = {
         "lexicon:xuanhuan": "hard_ban",
         "lexicon:gamelit": "hard_ban",
         "lexicon:wuxia": "warning_only",
-        "lexicon:tcm": "warning_only",
     },
     "rule:xianxia": {
         "lexicon:urban_modern": "hard_ban",
         "lexicon:scifi": "hard_ban",
         "lexicon:xuanhuan": "hard_ban",
         "lexicon:gamelit": "hard_ban",
-        "lexicon:tcm": "warning_only",
     },
     "rule:scifi": {
         "lexicon:xianxia": "hard_ban",
@@ -80,7 +76,6 @@ EXPECTED_BAN_MODES = {
         "lexicon:wuxia": "hard_ban",
         "lexicon:historical": "hard_ban",
         "lexicon:gamelit": "warning_only",
-        "lexicon:tcm": "warning_only",
     },
     "rule:tcm": {
         "lexicon:xianxia": "hard_ban",
@@ -146,7 +141,7 @@ def test_real_repo_discovers_all_presets_and_references(
 
     for rule_key, rule in registry.rules.items():
         assert rule.schema_version == "1.0"
-        assert rule.version == "1.0.0"
+        assert rule.version == "1.1.0"
         assert rule.match_genres
         assert rule.rule_key == rule_key
 
@@ -492,16 +487,15 @@ def test_rule_wuxia_boundary_dag_adversarial_regression(
     """DAG-segmentation guard against real boundary-dict false positives.
 
     The shipped ``common/zh_boundary_dict.txt`` feeds the built-in segmenter so
-    that ``禁地``/``开荒``/``筑基`` are not reported when they only appear as a
-    cross-word substring (``严禁地方``, ``离开荒湖``, ``建筑基础``). Genuine
-    genre terms must still be recalled, and book-level proper nouns can be
-    protected through ``boundary_extra_words``.
+    that ``开荒``/``筑基`` are not reported when they only appear as a
+    cross-word substring (``离开荒湖``, ``建筑基础``). Genuine genre terms must
+    still be recalled, and book-level proper nouns can be protected through
+    ``boundary_extra_words``.
     """
 
     plan, scanner = _compile(registry, script_maps, "武侠")
 
     false_positives = [
-        ("严禁地方官吏私自征税", "禁地"),
         ("他离开荒湖往北走去", "开荒"),
         ("刚离开荒村不久", "开荒"),
         ("老夫离开荒庙三年了", "开荒"),
@@ -521,7 +515,6 @@ def test_rule_wuxia_boundary_dag_adversarial_regression(
         ("他去开荒", {"开荒"}),
         ("大家一起开荒副本", {"开荒", "副本"}),
         ("先开荒再建城", {"开荒"}),
-        ("独闯门派禁地", {"禁地"}),
         ("他在密室闭关筑基", {"筑基"}),
         ("脑海里响起系统声音", {"系统"}),
         ("系统提示音突然响起", {"系统提示"}),
@@ -548,3 +541,175 @@ def test_rule_wuxia_boundary_dag_adversarial_regression(
     )
     protected_report = protected_scanner.scan_text(name_text)
     assert all(hit.term != "开荒" for hit in protected_report.hits)
+
+
+# ---------------------------------------------------------------------------
+# Cross-genre exemptions, tcm self-collision and zero-regression guards
+# ---------------------------------------------------------------------------
+
+WUXIA_EXEMPT_SAMPLE = (
+    "他身为外门弟子，常在内门弟子与亲传弟子间奔走，先去执法堂和戒律堂"
+    "听训，又到藏经阁整理旧典，请太上长老指点剑诀、剑罡与剑芒，夜里在"
+    "丹房炼丹、炼制丹药，闲时参悟气海运行、反复参悟古谱，偶尔辟谷、坐化，"
+    "看傀儡起舞，观羽化之景，心魔渐消，只觉山门禁地有阵法守护，重返山门"
+    "更觉经脉舒畅、气血充盈，沉香缭绕、阴阳调和。"
+)
+
+WUXIA_HARD_SAMPLE = (
+    "他初入筑基之境，以灵石换得储物袋，施展御剑飞行，布下护山大阵与传送阵，"
+    "守着炼丹炉，操纵傀儡术，历经心魔劫，又取金丹、灵丹，元神显化应龙之影。"
+)
+
+HISTORICAL_EXEMPT_SAMPLE = (
+    "他守在禁地与山门之间，重回山门见老僧坐化、道人炼丹，炉中丹药将成，"
+    "寺里傀儡静立，藏经阁内阵法森严，众人辟谷清修，丹房灯火不熄，壁画"
+    "描绘羽化旧事，心魔难扰，唯有参悟经义、静心参悟，戒律堂钟声悠远。"
+)
+
+HISTORICAL_HARD_SAMPLE = (
+    "他修成心魔劫，布下护山大阵与传送阵，守着炼丹炉炼制筑基丹，"
+    "外门弟子挥出剑罡，气海翻涌。"
+)
+
+TCM_SELF_COLLISION_SAMPLE = (
+    "他诊脉后记为气海穴与气海俞穴，开具化金丹、小金丹、振灵丹与活络效灵丹，"
+    "辨为元神外脱证，又取马应龙麝香痔疮膏备用。"
+)
+
+TCM_STANDALONE_SAMPLE = "金丹，灵丹，元神，元神出窍，气海，应龙。"
+
+URBAN_SCIFI_ZERO_REGRESSION_SAMPLE = (
+    "他闯入山门禁地演练阵法，又在藏经阁炼丹服下丹药并操纵傀儡。"
+    # ``山门`` carries ``min_occurrences == 2`` in ``lexicon:xianxia``, so the
+    # paragraph adds a second natural mention while still containing the
+    # prescribed sentence verbatim.
+    "他再次返回山门，独自清理禁地阵法。"
+)
+
+
+def _scanner_for(
+    registry: LexiconRegistry, script_maps, genre: str
+) -> CompiledScanner:
+    plan = resolve_rules(registry, genre=genre)
+    return CompiledScanner.from_plan(
+        plan,
+        include_style_warnings=False,
+        script_mode="zh-Hans",
+        script_maps=script_maps,
+    )
+
+
+def test_cross_genre_exemptions_and_tcm_self_collision_guards(
+    registry: LexiconRegistry, script_maps
+) -> None:
+    """Cross-genre exemption words stay silent while real bans still fire."""
+
+    wuxia_scanner = _scanner_for(registry, script_maps, "武侠")
+    report = wuxia_scanner.scan_text(WUXIA_EXEMPT_SAMPLE)
+    assert report.hits == []
+    assert report.warnings == []
+
+    report = wuxia_scanner.scan_text(WUXIA_HARD_SAMPLE)
+    wuxia_hard_terms = {
+        "筑基",
+        "灵石",
+        "储物袋",
+        "御剑飞行",
+        "护山大阵",
+        "传送阵",
+        "炼丹炉",
+        "傀儡术",
+        "心魔劫",
+        "金丹",
+        "灵丹",
+        "元神",
+        "应龙",
+    }
+    assert wuxia_hard_terms <= {hit.term for hit in report.hits}
+    assert all(
+        hit.channel == "hard_ban"
+        for hit in report.hits
+        if hit.term in wuxia_hard_terms
+    )
+
+    historical_scanner = _scanner_for(registry, script_maps, "历史")
+    report = historical_scanner.scan_text(HISTORICAL_EXEMPT_SAMPLE)
+    assert report.hits == []
+    assert report.warnings == []
+
+    report = historical_scanner.scan_text(HISTORICAL_HARD_SAMPLE)
+    historical_hard_terms = {
+        "心魔劫",
+        "护山大阵",
+        "传送阵",
+        "炼丹炉",
+        "筑基丹",
+        "外门弟子",
+        "剑罡",
+        "气海",
+    }
+    assert historical_hard_terms <= {hit.term for hit in report.hits}
+    assert all(
+        hit.channel == "hard_ban"
+        for hit in report.hits
+        if hit.term in historical_hard_terms
+    )
+
+    tcm_scanner = _scanner_for(registry, script_maps, "中医")
+    report = tcm_scanner.scan_text(TCM_SELF_COLLISION_SAMPLE)
+    assert report.hits == []
+
+    report = tcm_scanner.scan_text(TCM_STANDALONE_SAMPLE)
+    tcm_standalone_terms = {"金丹", "灵丹", "元神", "元神出窍", "气海", "应龙"}
+    assert tcm_standalone_terms <= {hit.term for hit in report.hits}
+    assert all(
+        hit.channel == "hard_ban"
+        for hit in report.hits
+        if hit.term in tcm_standalone_terms
+    )
+
+    # 都市/科幻 zero regression: wuxia/xianxia vocabulary stays hard-banned.
+    expected_terms = {
+        "山门",
+        "禁地",
+        "阵法",
+        "藏经阁",
+        "炼丹",
+        "丹药",
+        "傀儡",
+    }
+    for genre in ("都市", "科幻"):
+        scanner = _scanner_for(registry, script_maps, genre)
+        report = scanner.scan_text(URBAN_SCIFI_ZERO_REGRESSION_SAMPLE)
+        assert expected_terms <= {hit.term for hit in report.hits}
+        assert all(
+            hit.channel == "hard_ban"
+            for hit in report.hits
+            if hit.term in expected_terms
+        )
+
+
+def test_all_preset_rules_have_zero_allow_ref_self_collisions(
+    registry: LexiconRegistry,
+) -> None:
+    """Every preset rule's allowed literal terms must not trip its own bans."""
+
+    collisions = []
+    for rule_key, rule in sorted(registry.rules.items()):
+        plan = resolve_rules(registry, genre=rule.match_genres[0])
+        scanner = CompiledScanner.from_plan(
+            plan,
+            include_style_warnings=False,
+            script_mode="off",
+        )
+        for lexicon_key in rule.allow_refs:
+            pack = registry.lexicons[lexicon_key]
+            for entry in pack.entries:
+                if not entry.enabled or entry.match_mode != "literal":
+                    continue
+                report = scanner.scan_text(entry.term)
+                for hit in report.hits:
+                    collisions.append(
+                        (rule_key, lexicon_key, entry.term, hit.term)
+                    )
+    assert collisions == []
