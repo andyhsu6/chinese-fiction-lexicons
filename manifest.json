@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-09T02:04:52Z",
+  "generated_at": "2026-12-09T03:04:31Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
@@ -29,11 +29,11 @@
     },
     "lexicon:style_warnings": {
       "path": "lexicons/style_warnings.json",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "lexicon_type": "warning",
       "name": "跨题材风格预警库",
-      "term_count": 90,
-      "sha256": "7042d68099d0855172b5e0278282b6b447ca90e57f33722e7e00934c3ecbd014"
+      "term_count": 134,
+      "sha256": "07fd37d56690991c4913a0395f90515f4bf48abb60fb83f31ca39cf48623cf50"
     },
     "lexicon:tcm": {
       "path": "lexicons/tcm.json",
