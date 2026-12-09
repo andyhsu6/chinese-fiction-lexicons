@@ -20,6 +20,7 @@ from cfl.resolver import (
     resolve_rules,
 )
 from cfl.scanner import CompiledScanner
+from cfl.script_purity import load_script_purity_maps
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LEXICON_PATH = REPO_ROOT / "lexicons" / "style_warnings.json"
@@ -174,6 +175,93 @@ def test_style_warnings_can_be_disabled() -> None:
     )
     report = scanner.scan_text("淡淡道淡淡道淡淡道")
     assert report.warnings == []
+
+
+def test_substring_threshold_consistency(pack) -> None:
+    literal_entries = [
+        (entry, normalize_text_1to1(entry.term))
+        for entry in pack.entries
+        if entry.enabled and entry.match_mode == "literal"
+    ]
+
+    for a, norm_a in literal_entries:
+        for b, norm_b in literal_entries:
+            if a is b:
+                continue
+            if norm_a in norm_b:
+                assert a.min_occurrences >= b.min_occurrences, (
+                    "substring threshold inconsistency: "
+                    f"{a.term!r} (min_occurrences={a.min_occurrences}) is a "
+                    f"substring of {b.term!r} "
+                    f"(min_occurrences={b.min_occurrences}); the shorter term "
+                    "must not fire earlier than its superstring"
+                )
+
+
+def test_translationese_native_chinese_not_flagged(
+    scanner: CompiledScanner,
+) -> None:
+    # Native Chinese uses that must never trip the translationese warnings.
+    native = scanner.scan_text(
+        "店伙计端来一壶热茶，掌柜对天发誓绝无虚言，老兄请留步。"
+    )
+    assert native.warnings == []
+    assert native.hits == []
+
+    idiom = scanner.scan_text(
+        "真是活见鬼了，大白天见鬼不成，他以为自己白日见鬼。"
+    )
+    assert idiom.warnings == []
+    assert idiom.hits == []
+
+    # Narrow replacement entry: "嘿，伙计" fires on the first occurrence only.
+    greet = scanner.scan_text("嘿，伙计，这事交给我。")
+    greet_warnings = [w for w in greet.warnings if w.term == "嘿，伙计"]
+    assert len(greet_warnings) == 1
+    greet_hit = greet_warnings[0]
+    assert greet_hit.channel == "style_warning"
+    assert greet_hit.occurrences == 1
+    assert greet.hits == []
+
+    # Replacement entry: "我发誓" needs two occurrences before warning.
+    once = scanner.scan_text("我发誓今天不再迟到。")
+    assert once.warnings == []
+
+    twice = scanner.scan_text("我发誓。我发誓这次一定做到。")
+    swear_warnings = [w for w in twice.warnings if w.term == "我发誓"]
+    assert swear_warnings
+    assert {w.term for w in twice.warnings} == {"我发誓"}
+    for swear_hit in swear_warnings:
+        assert swear_hit.channel == "style_warning"
+        assert swear_hit.occurrences == 2
+    assert twice.hits == []
+
+    # Standalone "见鬼" still fires; only native idiom spans are exempt.
+    standalone = scanner.scan_text("见鬼！这锁怎么打不开。")
+    ghost_warnings = [w for w in standalone.warnings if w.term == "见鬼"]
+    assert len(ghost_warnings) == 1
+    ghost_hit = ghost_warnings[0]
+    assert ghost_hit.channel == "style_warning"
+    assert ghost_hit.occurrences == 1
+    assert standalone.hits == []
+
+    # Traditional Chinese input folds to the simplified entry, and the
+    # traditional script itself is not reported as a purity violation.
+    registry = LexiconRegistry.from_dirs(REPO_ROOT)
+    plan = resolve_rules(registry)
+    hant_scanner = CompiledScanner.from_plan(
+        plan,
+        include_style_warnings=True,
+        script_mode="zh-Hant",
+        script_maps=load_script_purity_maps(),
+    )
+    hant_report = hant_scanner.scan_text("嘿，夥計，這事交給我。")
+    assert hant_report.script_hits == []
+    assert hant_report.hits == []
+    assert len(hant_report.warnings) == 1
+    assert hant_report.warnings[0].term == "嘿，伙计"
+    assert hant_report.warnings[0].matched_text == "嘿，夥計"
+    assert hant_report.warnings[0].channel == "style_warning"
 
 
 # ---------------------------------------------------------------------------

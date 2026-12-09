@@ -634,7 +634,7 @@
       "category": "常见翻译腔",
       "min_occurrences": 1,
       "note": "改用中文口语化表达，避免直译",
-      "exemptions": [],
+      "exemptions": ["活见鬼", "白日见鬼", "大白天见鬼"],
       "enabled": true
     },
     {
@@ -643,33 +643,6 @@
       "category": "常见翻译腔",
       "min_occurrences": 1,
       "note": "以中文习惯的咒骂替代直译腔",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "伙计",
-      "match_mode": "literal",
-      "category": "常见翻译腔",
-      "min_occurrences": 1,
-      "note": "改用符合人物关系的中文称呼",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "老兄",
-      "match_mode": "literal",
-      "category": "常见翻译腔",
-      "min_occurrences": 1,
-      "note": "替换为自然的中文称谓",
-      "exemptions": [],
-      "enabled": true
-    },
-    {
-      "term": "发誓",
-      "match_mode": "literal",
-      "category": "常见翻译腔",
-      "min_occurrences": 1,
-      "note": "以中文习惯的强调方式替代发誓",
       "exemptions": [],
       "enabled": true
     },
@@ -814,6 +787,24 @@
       "category": "常见翻译腔",
       "min_occurrences": 2,
       "note": "简化句式，融入具体叙述",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "嘿，伙计",
+      "match_mode": "literal",
+      "category": "常见翻译腔",
+      "min_occurrences": 1,
+      "note": "替换为符合人物关系的中文招呼，避免英文直译腔",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "我发誓",
+      "match_mode": "literal",
+      "category": "常见翻译腔",
+      "min_occurrences": 2,
+      "note": "避免欧化口头禅，改用中文语境的笃定表达或动作",
       "exemptions": [],
       "enabled": true
     }
