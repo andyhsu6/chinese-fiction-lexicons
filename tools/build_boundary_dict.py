@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import math
 import sys
 import urllib.request
 from pathlib import Path
@@ -80,6 +81,9 @@ def _parse_word_frequencies(text: str) -> tuple[int, dict[str, float], int]:
                 freq = float(parts[1])
             except ValueError:
                 continue
+
+        if not math.isfinite(freq) or freq <= 0:
+            continue
 
         word = normalize_text_1to1(parts[0])
         if not is_pure_cjk(word) or not 1 <= len(word) <= 3:

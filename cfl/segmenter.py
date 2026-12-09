@@ -83,11 +83,14 @@ def _load_boundary_dict_cached(target: Path) -> tuple[dict[str, int], int]:
         return cached[2], cached[3]
 
     freqs: dict[str, int] = {}
-    with target.open("r", encoding="utf-8") as handle:
+    with target.open("r", encoding="utf-8-sig") as handle:
         for lineno, line in enumerate(handle, start=1):
-            raw = line.rstrip("\r\n").strip(" ")
-            if not raw or raw.startswith("#"):
+            stripped = line.rstrip("\r\n")
+            if not stripped.strip():
                 continue
+            if stripped.lstrip().startswith("#"):
+                continue
+            raw = stripped.strip(" ")
             parts = raw.split(" ")
             if len(parts) == 1:
                 word_raw = parts[0]
@@ -198,7 +201,15 @@ class BuiltinZhSegmenter:
         else:
             raw_freqs = {word: 1 for word in words}
 
-        max_word_len_cap = max(0, int(max_word_len))
+        if (
+            isinstance(max_word_len, bool)
+            or not isinstance(max_word_len, int)
+            or max_word_len < 0
+        ):
+            raise ValueError(
+                f"max_word_len must be a non-negative int, got {max_word_len!r}"
+            )
+        max_word_len_cap = max_word_len
         base_words = {
             word: freq
             for word, freq in raw_freqs.items()

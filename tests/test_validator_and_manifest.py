@@ -613,11 +613,18 @@ def test_real_manifest_common_assets() -> None:
 def test_build_boundary_dict_select_and_render_validate() -> None:
     from tools.build_boundary_dict import (
         DEFAULT_VERSION,
+        _parse_word_frequencies,
         _render,
         _select_top_words,
     )
 
     assert DEFAULT_VERSION == "1.1.0"
+
+    _, parsed, eligible = _parse_word_frequencies(
+        "甲甲 inf\n乙乙 nan\n丙丙 0\n丁丁 -5\n离开 7600\n"
+    )
+    assert parsed == {"离开": 7600}
+    assert eligible == 1
 
     rows = _select_top_words({"离开": 7600, "开荒": 99, "严禁": 0, "地方": 120}, 3)
     assert rows == [("地方", 120), ("开荒", 99), ("离开", 7600)]

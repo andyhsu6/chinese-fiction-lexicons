@@ -135,6 +135,42 @@ def test_load_boundary_dict_with_freqs_parses_both_formats_and_rejects_invalid(
             _reload(bad_line)
 
 
+def test_load_boundary_dict_with_freqs_matches_validator_on_whitespace_and_bom(
+    tmp_path: Path,
+) -> None:
+    # Pure-whitespace lines (tab / full-width space) and tab-indented comment
+    # lines are skipped exactly like validate_boundary_dict_text().
+    dict_file = tmp_path / "dict.txt"
+    dict_file.write_text(
+        "\t\n\u3000\n\t# note\n离开 7600\n", encoding="utf-8"
+    )
+    assert load_boundary_dict_with_freqs(dict_file) == ({"离开": 7600}, 2)
+
+    # A UTF-8 BOM on the first data line is stripped before parsing.
+    bom_file = tmp_path / "bom.txt"
+    bom_file.write_bytes(b"\xef\xbb\xbf\xe7\xa6\xbb\xe5\xbc\x80 7600\n")
+    assert load_boundary_dict_with_freqs(bom_file) == ({"离开": 7600}, 2)
+
+    # In-word / in-column whitespace is still rejected.
+    bad_file = tmp_path / "bad_ws.txt"
+    for bad_line in ("\t离开 7600\n", "离开\t7600\n"):
+        bad_file.write_text(bad_line, encoding="utf-8")
+        st = bad_file.stat()
+        os.utime(bad_file, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000))
+        with pytest.raises(ValueError):
+            load_boundary_dict_with_freqs(bad_file)
+
+
+def test_builtin_segmenter_validates_max_word_len() -> None:
+    for bad in (True, -1, 2.5):
+        with pytest.raises(ValueError):
+            BuiltinZhSegmenter(frozenset({"离开"}), max_word_len=bad)
+
+    # ``0`` stays valid for an empty base dictionary.
+    seg = BuiltinZhSegmenter(frozenset(), max_word_len=0)
+    assert seg("离开") == [(0, 1), (1, 2)]
+
+
 def test_builtin_segmenter_dag_resolves_oov_tie_by_frequency() -> None:
     seg = BuiltinZhSegmenter({"离开": 7600, "开荒": 99}, max_word_len=2)
     assert seg("离开荒湖") == [(0, 2), (2, 3), (3, 4)]
