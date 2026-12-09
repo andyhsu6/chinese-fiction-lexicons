@@ -32,6 +32,9 @@ ALLOWED_CATEGORIES = {
     "情绪动作堆砌",
     "常见翻译腔",
     "水字数填充",
+    "AI微表情与眼神",
+    "AI情绪与生理动作",
+    "AI过渡与评述套语",
 }
 
 REQUIRED_TERMS = {
@@ -79,7 +82,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "warning"
     assert pack.lexicon_key == LEXICON_KEY
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.1.0"
     assert pack.name == "跨题材风格预警库"
     assert pack.description
 
@@ -91,7 +94,7 @@ def test_loads_with_expected_metadata(pack) -> None:
 
 def test_entry_quality(pack) -> None:
     entries = pack.entries
-    assert len(entries) >= 65
+    assert len(entries) >= 130
 
     normalized: list[str] = []
     for entry in entries:
@@ -196,6 +199,117 @@ def test_substring_threshold_consistency(pack) -> None:
                     f"(min_occurrences={b.min_occurrences}); the shorter term "
                     "must not fire earlier than its superstring"
                 )
+
+
+def test_ai_flavor_tiered_thresholds_and_containment(
+    scanner: CompiledScanner,
+) -> None:
+    # -- min_occurrences == 1: fires on first occurrence ---------------------
+    report = scanner.scan_text("他眸底闪过一丝冷意，语气平淡得像在说天气。")
+    assert report.hits == []
+    assert {h.term for h in report.warnings} == {
+        "眸底闪过",
+        "语气平淡得像",
+    }
+    for hit in report.warnings:
+        assert hit.channel == "style_warning"
+
+    # -- min_occurrences == 2 ----------------------------------------------
+    quiet = scanner.scan_text("他喉结微动，指节泛白，长长吐出一口气。")
+    assert quiet.warnings == []
+    assert quiet.hits == []
+
+    doubled = scanner.scan_text(
+        "他喉结微动，指节泛白，长长吐出一口气。"
+        "她喉结微动，指节泛白，长长吐出一口气。"
+    )
+    assert doubled.hits == []
+    assert {h.term for h in doubled.warnings} == {
+        "喉结微动",
+        "指节泛白",
+        "长长吐出一口气",
+    }
+    for hit in doubled.warnings:
+        assert hit.occurrences == 2
+        assert hit.channel == "style_warning"
+
+    # -- min_occurrences == 3 ----------------------------------------------
+    twice_a = scanner.scan_text(
+        "那一瞬间，他觉得这就够了。那一瞬间，他又想这就够了。"
+    )
+    assert twice_a.warnings == []
+
+    thrice_a = scanner.scan_text(
+        "那一瞬间，他觉得这就够了。那一瞬间，他又想这就够了。这就够了。"
+    )
+    assert {h.term for h in thrice_a.warnings} == {"这就够了"}
+    for hit in thrice_a.warnings:
+        assert hit.occurrences == 3
+
+    twice_b = scanner.scan_text(
+        "他握紧了拳头，打破了沉默，空气中弥漫着潮气，说不上为什么。"
+        "她握紧了拳头，打破了沉默，空气中弥漫着潮气，说不上为什么。"
+    )
+    assert twice_b.warnings == []
+
+    thrice_b = scanner.scan_text(
+        "他握紧了拳头，打破了沉默，空气中弥漫着潮气，说不上为什么。"
+        "她握紧了拳头，打破了沉默，空气中弥漫着潮气，说不上为什么。"
+        "他又握紧了拳头。"
+    )
+    assert {h.term for h in thrice_b.warnings} == {"握紧了拳头"}
+    for hit in thrice_b.warnings:
+        assert hit.occurrences == 3
+
+    # -- partial-overlap exemption ------------------------------------------
+    overlapped = scanner.scan_text(
+        "他带着一丝不易察觉地冷笑。她带着一丝不易察觉地皱眉。"
+    )
+    assert {h.term for h in overlapped.warnings} == {"带着一丝不易察觉"}
+
+    bare = scanner.scan_text("他不易察觉地叹气。她不易察觉地摇头。")
+    assert {h.term for h in bare.warnings} == {"不易察觉地"}
+    for hit in bare.warnings:
+        assert hit.occurrences == 2
+
+    # -- containment dedupe: 勾起一抹 ⊂ 嘴角勾起一抹弧度 -------------------
+    single_gou = scanner.scan_text("他嘴角勾起一抹弧度。")
+    assert {h.term for h in single_gou.warnings} == {"嘴角勾起一抹弧度"}
+    assert len(single_gou.warnings) == 1
+
+    double_gou = scanner.scan_text("他嘴角勾起一抹弧度。她嘴角勾起一抹弧度。")
+    assert {h.term for h in double_gou.warnings} == {"嘴角勾起一抹弧度"}
+
+    # -- containment threshold preservation: 眼中闪过一丝 ⊂ 眼中闪过一丝寒芒 --
+    single_han = scanner.scan_text("他眼中闪过一丝寒芒。")
+    assert single_han.warnings == []
+
+    double_han = scanner.scan_text("他眼中闪过一丝寒芒。她眼中闪过一丝寒芒。")
+    assert {h.term for h in double_han.warnings} == {"眼中闪过一丝寒芒"}
+
+    mixed_han = scanner.scan_text("他眼中闪过一丝寒芒，她眼中闪过一丝笑意。")
+    assert {h.term for h in mixed_han.warnings} == {"眼中闪过一丝"}
+    for hit in mixed_han.warnings:
+        assert hit.occurrences == 2
+
+    # -- Traditional Chinese recall ----------------------------------------
+    registry = LexiconRegistry.from_dirs(REPO_ROOT)
+    plan = resolve_rules(registry)
+    hant_scanner = CompiledScanner.from_plan(
+        plan,
+        include_style_warnings=True,
+        script_mode="zh-Hant",
+        script_maps=load_script_purity_maps(),
+    )
+    hant_report = hant_scanner.scan_text(
+        "他眸底閃過冷意，吐出一口濁氣，又吐出一口濁氣。"
+    )
+    assert hant_report.script_hits == []
+    assert hant_report.hits == []
+    assert {h.term for h in hant_report.warnings} == {
+        "眸底闪过",
+        "吐出一口浊气",
+    }
 
 
 def test_translationese_native_chinese_not_flagged(

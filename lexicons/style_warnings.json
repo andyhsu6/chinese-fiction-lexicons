@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "lexicon_key": "lexicon:style_warnings",
   "lexicon_type": "warning",
   "name": "跨题材风格预警库",
-  "description": "跨题材通用的机械对话标签、高频网文套话与常见翻译腔预警词库（仅进入预警通道，不触发硬拦截）",
+  "description": "跨题材通用的机械对话标签、高频网文套话、常见翻译腔与AI高频微表情/生理动作/过渡套语预警词库（仅进入预警通道，不触发硬拦截）",
   "exemptions": [],
   "entries": [
     {
@@ -805,6 +805,411 @@
       "category": "常见翻译腔",
       "min_occurrences": 2,
       "note": "避免欧化口头禅，改用中文语境的笃定表达或动作",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眸底闪过",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 1,
+      "note": "用具体眼神或动作替代套路化眸底一闪",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眼底闪过一丝",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 1,
+      "note": "写出真实的情绪来源，避免眼神套话",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眸中闪过",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 1,
+      "note": "以具体行为替代程式化眸中闪光",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眼底掠过",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "用可感知的细节替代程式化眼底掠过",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眸色微沉",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "通过台词或动作表现情绪变化",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眼中闪过一丝",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "用具体反应替代公式化眼中一闪",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眼中闪过一抹",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "改写为具体的眼神或动作描写",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眼尾微挑",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "以自然表情替代套路化眼尾上扬",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "唇角微勾",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "用台词或情境替代程式化勾唇",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "勾起一抹",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "避免套路化勾唇笑容，写出具体神态",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "浮起一抹",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "删去空泛笑意，写清具体情绪",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "牵出一丝",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "以具体动作替代程式化牵动嘴角",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "扯出一抹",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "改写为符合情境的真实表情",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眉峰微蹙",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "用具体情绪或动作替代皱眉套话",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "瞳孔微缩",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "写出可感知的生理反应，避免夸张",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "目光微沉",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "以具体行为表现情绪变化",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "眼神微暗",
+      "match_mode": "literal",
+      "category": "AI微表情与眼神",
+      "min_occurrences": 2,
+      "note": "用具体细节替代程式化眼神描写",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "喉结微动",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "以具体情绪替代套路化喉结动作",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "喉结滚动",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "删去程式化生理描写，写真实反应",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "指节泛白",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "用具体动作或台词表现用力",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "指尖微蜷",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "以更独特的细节替代套路手势",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "指腹摩挲",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "改写为具体的触觉或动作",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "长长吐出一口气",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "用具体情绪替代套路化吐气",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "吐出一口浊气",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "以可感知的细节替代程式化呼吸",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "呼吸微微一滞",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "写出情绪来源，避免呼吸套话",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "呼吸一滞",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "用具体心理或动作替代呼吸停顿",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "心脏漏跳一拍",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "以真实反应替代夸张心跳描写",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "心头微微一沉",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "写出具体感受，避免空泛下沉",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "太阳穴突突直跳",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "用具体情绪替代程式化生理反应",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "下颌线紧绷",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "以台词或动作表现紧张",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "身形微微一顿",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "改写为具体的停顿原因",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "脚步微微一顿",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 2,
+      "note": "用具体情境替代套路化顿步",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "握紧了拳头",
+      "match_mode": "literal",
+      "category": "AI情绪与生理动作",
+      "min_occurrences": 3,
+      "note": "重复的握拳动作改为具体行为",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "陷入了短暂的沉默",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 1,
+      "note": "直接描写沉默中的具体细节",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "带着一丝不易察觉",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 1,
+      "note": "删去评述性修饰，写出可感知的细节",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "仿佛在无声地",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 1,
+      "note": "去掉拟人化评述，直接写动作",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "语气平淡得像",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 1,
+      "note": "用台词本身传递语气",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "空气仿佛静止",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 2,
+      "note": "以具体环境或人物反应替代",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "不易察觉地",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 2,
+      "note": "删去评述副词，直接写动作",
+      "exemptions": ["带着一丝不易察觉地"],
+      "enabled": true
+    },
+    {
+      "term": "空气中弥漫着",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 3,
+      "note": "写出具体气味或场景，避免套语",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "打破了沉默",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 3,
+      "note": "用具体动作或台词替代过渡套话",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "说不上为什么",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 3,
+      "note": "删去模糊评述，写出具体缘由",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "这就够了",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 3,
+      "note": "避免重复的内心评述套语",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "那一瞬间",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 3,
+      "note": "精简时间状语，直接推进叙事",
+      "exemptions": [],
+      "enabled": true
+    },
+    {
+      "term": "不知为何",
+      "match_mode": "literal",
+      "category": "AI过渡与评述套语",
+      "min_occurrences": 3,
+      "note": "写出具体心理，避免空泛评述",
       "exemptions": [],
       "enabled": true
     }
