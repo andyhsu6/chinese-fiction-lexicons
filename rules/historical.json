@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "rule_key": "rule:historical",
   "name": "历史禁词规则",
   "description": "历史权谋题材跨题材防串味与战力尺度约束",
@@ -35,10 +35,6 @@
     {
       "lexicon_key": "lexicon:wuxia",
       "mode": "warning_only"
-    },
-    {
-      "lexicon_key": "lexicon:tcm",
-      "mode": "warning_only"
     }
   ],
   "allow_refs": [
@@ -71,5 +67,20 @@
       "note": "历史题材避免神话级破坏描写"
     }
   ],
-  "exemptions": []
+  "exemptions": [
+    "禁地",
+    "山门",
+    "坐化",
+    "炼丹",
+    "丹药",
+    "傀儡",
+    "藏经阁",
+    "阵法",
+    "辟谷",
+    "丹房",
+    "羽化",
+    "心魔",
+    "参悟",
+    "戒律堂"
+  ]
 }

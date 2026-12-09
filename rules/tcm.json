@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "rule_key": "rule:tcm",
   "name": "中医中药禁词规则",
   "description": "中医中药题材跨题材防串味约束",
@@ -42,5 +42,14 @@
   ],
   "extra_terms": [],
   "scale_patterns": [],
-  "exemptions": []
+  "exemptions": [
+    "化金丹",
+    "小金丹",
+    "振灵丹",
+    "活络效灵丹",
+    "马应龙麝香痔疮膏",
+    "元神外脱证",
+    "气海俞穴",
+    "气海穴"
+  ]
 }
