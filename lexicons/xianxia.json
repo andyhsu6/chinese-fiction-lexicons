@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "lexicon_key": "lexicon:xianxia",
   "lexicon_type": "domain",
   "name": "修仙/仙侠词库",
@@ -1395,7 +1395,7 @@
       "term": "业力",
       "match_mode": "literal",
       "category": "天劫大道",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "改用负担、报应",
       "exemptions": [],
       "enabled": true
@@ -1404,7 +1404,7 @@
       "term": "气运",
       "match_mode": "literal",
       "category": "天劫大道",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "改用运气、时运",
       "exemptions": [],
       "enabled": true

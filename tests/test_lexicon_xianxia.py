@@ -90,7 +90,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:xianxia"
-    assert pack.version == "1.1.1"
+    assert pack.version == "1.1.2"
     assert pack.name == "修仙/仙侠词库"
     assert pack.description
     assert pack.exemptions == ("灵丹妙药",)
@@ -226,3 +226,20 @@ def test_modern_collocation_exemptions_and_weak_signal_thresholds(
     )
     terms = {hit.term for hit in repeated.hits}
     assert {"因果", "功德"} <= terms
+
+
+def test_karma_and_luck_require_two_occurrences(
+    pack, scanner: CompiledScanner
+) -> None:
+    """``业力``/``气运`` are weak signals: casual single mentions must be clean."""
+    occurrences = {entry.term: entry.min_occurrences for entry in pack.entries}
+    assert occurrences["业力"] == 2
+    assert occurrences["气运"] == 2
+
+    single = scanner.scan_text("这点业力不必挂怀，他只盼今年气运顺遂。")
+    assert single.hits == []
+
+    repeated = scanner.scan_text(
+        "旧的业力未消，新的业力又至；自身气运不足，难凭气运取胜。"
+    )
+    assert {"业力", "气运"} <= {hit.term for hit in repeated.hits}
