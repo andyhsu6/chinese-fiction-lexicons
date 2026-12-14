@@ -223,7 +223,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:historical"
-    assert pack.version == "1.1.1"
+    assert pack.version == "1.1.2"
     assert pack.name == "历史古风词库"
     assert pack.description
 
@@ -249,7 +249,8 @@ def test_entry_quality(pack) -> None:
         assert entry.term == entry.term.strip()
         assert entry.match_mode == "literal"
         assert entry.category in ALLOWED_CATEGORIES
-        assert entry.min_occurrences == 1
+        # Weak-signal entries may require 2+ occurrences to suppress casual mentions.
+        assert entry.min_occurrences in (1, 2)
         assert entry.note and entry.note.strip()
         assert entry.enabled is True
         normalized.append(normalize_text_1to1(entry.term))
@@ -351,9 +352,25 @@ def test_modern_collocation_exemptions_mache_and_shalou(
     # Genuine historical usage still fires outside those exemption spans.
     fired = {
         hit.term
-        for hit in scanner.scan_text("官道上驶来一辆马车，案头的沙漏已经见底。").hits
+        for hit in scanner.scan_text(
+            "官道上驶来一辆马车，案头的沙漏已经见底，"
+            "他翻过沙漏重新计时。"
+        ).hits
     }
     assert {"马车", "沙漏"} <= fired
+
+
+def test_shalou_requires_two_occurrences(pack, scanner: CompiledScanner) -> None:
+    """``沙漏`` is a weak signal: a single modern mention must stay clean."""
+
+    occurrences = {entry.term: entry.min_occurrences for entry in pack.entries}
+    assert occurrences["沙漏"] == 2
+
+    single = scanner.scan_text("书桌角落摆着一个沙漏，窗外车流不息。")
+    assert "沙漏" not in {hit.term for hit in single.hits}
+
+    repeated = scanner.scan_text("案头沙漏将尽，他翻转沙漏，又添了一炷香。")
+    assert "沙漏" in {hit.term for hit in repeated.hits}
 
 
 def test_three_char_historical_compounds_not_swallowed_by_boundary_dict(

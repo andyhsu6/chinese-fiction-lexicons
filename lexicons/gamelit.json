@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "lexicon_key": "lexicon:gamelit",
   "lexicon_type": "domain",
   "name": "游戏/系统流词库",
@@ -169,7 +169,17 @@
         "供水系统",
         "供电系统",
         "空调系统",
-        "文件系统"
+        "文件系统",
+        "银行系统",
+        "交通系统",
+        "教育系统",
+        "医疗系统",
+        "支付系统",
+        "安保系统",
+        "电力系统",
+        "排水系统",
+        "物流系统",
+        "征信系统"
       ],
       "enabled": true
     },
@@ -420,7 +430,7 @@
       "term": "掉落",
       "match_mode": "literal",
       "category": "副本机制",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "掉落用语，可改为遗落、战利品",
       "exemptions": [],
       "enabled": true
@@ -456,9 +466,11 @@
       "term": "安全区",
       "match_mode": "literal",
       "category": "副本机制",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "安全区设定，可改为禁武之地",
-      "exemptions": [],
+      "exemptions": [
+        "安全区域"
+      ],
       "enabled": true
     },
     {
@@ -528,7 +540,7 @@
       "term": "段位",
       "match_mode": "literal",
       "category": "副本机制",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "段位用语，可改为品阶、名次",
       "exemptions": [],
       "enabled": true

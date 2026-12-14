@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lexicon_key": "lexicon:tcm",
   "lexicon_type": "domain",
   "name": "中医中药词库",
@@ -2533,7 +2533,9 @@
       "category": "医理治法",
       "min_occurrences": 1,
       "note": "改用养生、调理等泛称",
-      "exemptions": [],
+      "exemptions": [
+        "余温里"
+      ],
       "enabled": true
     },
     {
@@ -2549,7 +2551,7 @@
       "term": "湿热",
       "match_mode": "literal",
       "category": "医理治法",
-      "min_occurrences": 1,
+      "min_occurrences": 2,
       "note": "改用养生、调理等泛称",
       "exemptions": [],
       "enabled": true
