@@ -2,7 +2,8 @@
 # format: word freq
 # source: https://raw.githubusercontent.com/fxsjy/jieba/master/jieba/dict.txt
 # license: MIT (fxsjy/jieba)
-# generated_at: 2026-12-08
+# manual_additions: 余温 微温 恒温（恒温取源频 36，余温/微温 源缺失按频次下限 1 追加；用于 #25 跨词边界去噪）
+# generated_at: 2026-12-14
 # filter: pure CJK all 1-char + top 40000 2-3 char by frequency (excludes >=4-char idioms)
 一 217830
 一一 1670
@@ -4079,6 +4080,7 @@
 余架 76
 余次 100
 余沧海 107
+余温 1
 余热 79
 余秋雨 61
 余种 1187
@@ -19468,6 +19470,7 @@
 微机 180
 微波 650
 微波炉 79
+微温 1
 微生物 784
 微电子 119
 微积分 182
@@ -20055,6 +20058,7 @@
 恒心 62
 恒星 993
 恒河 244
+恒温 36
 恓 29
 恔 3
 恕 876

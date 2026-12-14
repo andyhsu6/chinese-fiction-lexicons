@@ -1,23 +1,23 @@
 {
   "schema_version": "1.0",
   "package_version": "1.0.0",
-  "generated_at": "2026-12-09T03:04:31Z",
+  "generated_at": "2026-12-14T13:51:37Z",
   "lexicons": {
     "lexicon:gamelit": {
       "path": "lexicons/gamelit.json",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "lexicon_type": "domain",
       "name": "游戏/系统流词库",
       "term_count": 114,
-      "sha256": "27da6b613ea860060b8e3f27e334dd54e807c17745f3834369b0f3d470ecca25"
+      "sha256": "fc773cdd55b20d9e973ab76c024536e790f0a5ea058d90bad054ef8a95f09ab5"
     },
     "lexicon:historical": {
       "path": "lexicons/historical.json",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "lexicon_type": "domain",
       "name": "历史古风词库",
       "term_count": 242,
-      "sha256": "03403ffc4a43e79151c183730b71a1d5088b3fff66ddda8828ba038a8f4f7167"
+      "sha256": "a7875f23b28cd70b8d7b219ff4e61db482cb4485f54272e12d7ba66fa92dde4c"
     },
     "lexicon:scifi": {
       "path": "lexicons/scifi.json",
@@ -37,11 +37,11 @@
     },
     "lexicon:tcm": {
       "path": "lexicons/tcm.json",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "lexicon_type": "domain",
       "name": "中医中药词库",
       "term_count": 3461,
-      "sha256": "40a74175ac23d09bd36ba2981a08fafd2435b96464216555c207e92b4d7bf4c3"
+      "sha256": "242b89d7e53adf693d7a6f8bd3824f094df14c5e8c69fd3b7ed051f6a7245a5a"
     },
     "lexicon:urban_modern": {
       "path": "lexicons/urban_modern.json",
@@ -140,8 +140,8 @@
     "zh_boundary_dict": {
       "path": "common/zh_boundary_dict.txt",
       "version": "1.1.0",
-      "word_count": 51580,
-      "sha256": "c297a91491548a3fb80b04d2e466e9feae767b5e99dce6a1ea2ffbf4694d6211"
+      "word_count": 51583,
+      "sha256": "901459ea2459032531bb549c04883b1d3c8a25cb6cbc47228398f09ab2a01107"
     }
   }
 }

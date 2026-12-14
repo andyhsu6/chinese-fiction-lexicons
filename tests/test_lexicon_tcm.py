@@ -78,7 +78,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:tcm"
-    assert pack.version == "1.1.0"
+    assert pack.version == "1.1.1"
     assert pack.name == "中医中药词库"
     assert pack.description
     assert pack.exemptions == ()
@@ -102,7 +102,8 @@ def test_entry_quality(pack) -> None:
         assert entry.term == entry.term.strip()
         assert entry.match_mode == "literal"
         assert entry.category in ALLOWED_CATEGORIES
-        assert entry.min_occurrences == 1
+        # Weak-signal entries may require 2+ occurrences to suppress casual mentions.
+        assert entry.min_occurrences in (1, 2)
         assert entry.note and entry.note.strip()
         assert entry.enabled is True
         normalized.append(normalize_text_1to1(entry.term))
@@ -290,6 +291,33 @@ def test_positive_detection(scanner: CompiledScanner) -> None:
         assert hit.channel == "hard_ban"
         assert hit.category in ALLOWED_CATEGORIES
         assert hit.note
+
+
+def test_wenli_respects_word_boundary_without_losing_medical_usage(
+    scanner: CompiledScanner,
+) -> None:
+    """``温里`` must not fire across the genuine word boundary in ``余温里``."""
+
+    report = scanner.scan_text("掌心余温里还残留着茶香。")
+    assert "温里" not in {hit.term for hit in report.hits}
+
+    medical = scanner.scan_text("中医治法讲究温里散寒。")
+    assert "温里" in {hit.term for hit in medical.hits}
+
+
+def test_damp_heat_requires_two_occurrences(
+    pack, scanner: CompiledScanner
+) -> None:
+    """``湿热`` is a weak signal: weather/body feel mentions must stay clean."""
+
+    occurrences = {entry.term: entry.min_occurrences for entry in pack.entries}
+    assert occurrences["湿热"] == 2
+
+    single = scanner.scan_text("南方天气湿热，晾在阳台的衣服两天没干。")
+    assert "湿热" not in {hit.term for hit in single.hits}
+
+    repeated = scanner.scan_text("证属湿热内蕴，湿热之邪久留不去。")
+    assert "湿热" in {hit.term for hit in repeated.hits}
 
 
 @pytest.mark.parametrize(

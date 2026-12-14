@@ -200,7 +200,7 @@ def test_loads_with_expected_metadata(pack) -> None:
     assert pack.schema_version == "1.0"
     assert pack.lexicon_type == "domain"
     assert pack.lexicon_key == "lexicon:gamelit"
-    assert pack.version == "1.0.0"
+    assert pack.version == "1.0.1"
     assert pack.name == "游戏/系统流词库"
     assert pack.description
 
@@ -224,7 +224,8 @@ def test_entry_quality(pack) -> None:
         assert entry.term == entry.term.strip()
         assert entry.match_mode == "literal"
         assert entry.category in ALLOWED_CATEGORIES
-        assert entry.min_occurrences == 1
+        # Weak-signal entries may require 2+ occurrences to suppress casual mentions.
+        assert entry.min_occurrences in (1, 2)
         assert entry.note and entry.note.strip()
         assert entry.enabled is True
         normalized.append(normalize_text_1to1(entry.term))
@@ -247,6 +248,7 @@ def test_mp_and_system_exemptions(pack) -> None:
     # ``系统`` must carry modern non-gamelit compounds so that ordinary
     # technical text is not flagged.
     system = by_term["系统"]
+    assert "系统" not in system.exemptions
     for exemption in (
         "操作系统",
         "生态系统",
@@ -260,8 +262,68 @@ def test_mp_and_system_exemptions(pack) -> None:
         "供电系统",
         "空调系统",
         "文件系统",
+        "银行系统",
+        "交通系统",
+        "教育系统",
+        "医疗系统",
+        "支付系统",
+        "安保系统",
+        "电力系统",
+        "排水系统",
+        "物流系统",
+        "征信系统",
     ):
         assert exemption in system.exemptions
+
+
+def test_system_and_safe_zone_do_not_flag_modern_compounds(
+    scanner: CompiledScanner,
+) -> None:
+    """Ordinary technical/institutional prose must stay clean.
+
+    ``系统`` is a legitimate modern word; only its gamelit sense is a signal.
+    ``安全区`` likewise appears inside the everyday ``安全区域`` collocation.
+    """
+
+    report = scanner.scan_text(
+        "银行系统完成升级，支付系统与交通系统的接口重新联调。"
+    )
+    assert report.hits == []
+
+    safe_zone = scanner.scan_text("施工方先划出安全区域，再安排夜间作业。")
+    assert "安全区" not in {hit.term for hit in safe_zone.hits}
+
+    assert "安全区" in {
+        hit.term
+        for hit in scanner.scan_text(
+            "玩家退回安全区补血，随后又离开安全区。"
+        ).hits
+    }
+
+
+def test_weak_copy_mechanic_terms_require_two_occurrences(
+    pack, scanner: CompiledScanner
+) -> None:
+    """``掉落``/``安全区``/``段位`` are weak signals borrowed by everyday prose."""
+
+    occurrences = {entry.term: entry.min_occurrences for entry in pack.entries}
+    assert occurrences["掉落"] == 2
+    assert occurrences["安全区"] == 2
+    assert occurrences["段位"] == 2
+
+    single = scanner.scan_text(
+        "花盆从阳台掉落，他在公司的段位不低，工地围出了安全区。"
+    )
+    fired = {hit.term for hit in single.hits}
+    assert "掉落" not in fired
+    assert "安全区" not in fired
+    assert "段位" not in fired
+
+    repeated = scanner.scan_text(
+        "首领掉落了一把长剑，小怪掉落金币；对方段位更高，段位差摆在那里；"
+        "这片地图设了安全区，安全区内不得开红。"
+    )
+    assert {"掉落", "安全区", "段位"} <= {hit.term for hit in repeated.hits}
 
 
 def test_no_overlap_with_existing_lexicons(pack) -> None:
